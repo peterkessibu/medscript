@@ -1,9 +1,9 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { ChevronLeft, ChevronRight, Quote } from "lucide-react"
+import { useState, useEffect } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { ChevronLeft, ChevronRight, Quote } from "lucide-react";
 
 const testimonials = [
   {
@@ -30,31 +30,33 @@ const testimonials = [
     title: "Neurologist",
     image: "/placeholder.svg?height=100&width=100",
   },
-]
+];
 
 export default function TestimonialCarousel() {
-  const [activeIndex, setActiveIndex] = useState(0)
-  const [autoplay, setAutoplay] = useState(true)
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [autoplay, setAutoplay] = useState(true);
 
   useEffect(() => {
-    if (!autoplay) return
+    if (!autoplay) return;
 
     const interval = setInterval(() => {
-      setActiveIndex((current) => (current + 1) % testimonials.length)
-    }, 5000)
+      setActiveIndex((current) => (current + 1) % testimonials.length);
+    }, 5000);
 
-    return () => clearInterval(interval)
-  }, [autoplay])
+    return () => clearInterval(interval);
+  }, [autoplay]);
 
   const handlePrevious = () => {
-    setAutoplay(false)
-    setActiveIndex((current) => (current - 1 + testimonials.length) % testimonials.length)
-  }
+    setAutoplay(false);
+    setActiveIndex(
+      (current) => (current - 1 + testimonials.length) % testimonials.length,
+    );
+  };
 
   const handleNext = () => {
-    setAutoplay(false)
-    setActiveIndex((current) => (current + 1) % testimonials.length)
-  }
+    setAutoplay(false);
+    setActiveIndex((current) => (current + 1) % testimonials.length);
+  };
 
   return (
     <div className="relative">
@@ -70,7 +72,9 @@ export default function TestimonialCarousel() {
                   <div className="flex flex-col items-center text-center space-y-4">
                     <div className="relative mb-2">
                       <Quote className="h-10 w-10 text-primary/20 absolute -top-4 -left-4" />
-                      <p className="text-lg relative z-10">{testimonial.quote}</p>
+                      <p className="text-lg relative z-10">
+                        {testimonial.quote}
+                      </p>
                     </div>
                     <div className="mt-6 flex flex-col items-center">
                       <div className="h-16 w-16 rounded-full overflow-hidden mb-3">
@@ -82,7 +86,9 @@ export default function TestimonialCarousel() {
                       </div>
                       <div>
                         <p className="font-semibold">{testimonial.author}</p>
-                        <p className="text-sm text-muted-foreground">{testimonial.title}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {testimonial.title}
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -94,7 +100,12 @@ export default function TestimonialCarousel() {
       </div>
 
       <div className="flex justify-center mt-6 gap-2">
-        <Button variant="outline" size="icon" className="rounded-full" onClick={handlePrevious}>
+        <Button
+          variant="outline"
+          size="icon"
+          className="rounded-full"
+          onClick={handlePrevious}
+        >
           <ChevronLeft className="h-4 w-4" />
           <span className="sr-only">Previous testimonial</span>
         </Button>
@@ -105,19 +116,23 @@ export default function TestimonialCarousel() {
             size="sm"
             className={`w-2 h-2 p-0 rounded-full ${index === activeIndex ? "bg-primary" : "bg-muted-foreground/30"}`}
             onClick={() => {
-              setAutoplay(false)
-              setActiveIndex(index)
+              setAutoplay(false);
+              setActiveIndex(index);
             }}
           >
             <span className="sr-only">Go to testimonial {index + 1}</span>
           </Button>
         ))}
-        <Button variant="outline" size="icon" className="rounded-full" onClick={handleNext}>
+        <Button
+          variant="outline"
+          size="icon"
+          className="rounded-full"
+          onClick={handleNext}
+        >
           <ChevronRight className="h-4 w-4" />
           <span className="sr-only">Next testimonial</span>
         </Button>
       </div>
     </div>
-  )
+  );
 }
-

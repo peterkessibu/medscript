@@ -1,7 +1,13 @@
 "use client";
 
 import SpeechToTextPage from "../../components/TTS/SpeechToText";
+import Header from "@/components/header";
 
 export default function Home() {
-  return <SpeechToTextPage />;
+  return (
+    <div className="flex flex-col h-screen">
+      <Header />
+      <SpeechToTextPage />
+    </div>
+  );
 }

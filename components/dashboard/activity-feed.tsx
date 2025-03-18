@@ -83,16 +83,16 @@ export function ActivityFeed() {
                   item.status === "completed"
                     ? "default"
                     : item.status === "in-progress"
-                    ? "secondary"
-                    : "outline"
+                      ? "secondary"
+                      : "outline"
                 }
                 className="ml-auto"
               >
                 {item.status === "completed"
                   ? "Completed"
                   : item.status === "in-progress"
-                  ? "In Progress"
-                  : "Pending"}
+                    ? "In Progress"
+                    : "Pending"}
               </Badge>
             </div>
             <p className="text-sm text-muted-foreground">{item.description}</p>
@@ -101,8 +101,8 @@ export function ActivityFeed() {
                 {item.activityType === "recording"
                   ? "Recording"
                   : item.activityType === "summary"
-                  ? "Summary"
-                  : "Edit"}
+                    ? "Summary"
+                    : "Edit"}
               </span>
               <span>•</span>
               <span>{item.time}</span>
