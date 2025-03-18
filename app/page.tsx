@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { ChevronRight } from "lucide-react";
@@ -10,7 +11,6 @@ export default function LandingPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
-
       <main className="z-0 flex-1">
         {/* Hero Section */}
         <section className="bg-gradient-to-b from-[#E6F3F7] to-white py-16 md:py-24">
@@ -25,10 +25,12 @@ export default function LandingPage() {
                   for healthcare professionals
                 </p>
                 <div className="flex flex-col gap-3 pt-4 sm:flex-row">
-                  <Button size="lg" className="font-medium">
-                    Start Free Trial
-                    <ChevronRight className="ml-2 h-4 w-4" />
-                  </Button>
+                  <Link href={"/dashboard"} passHref>
+                    <Button size="lg" className="font-medium">
+                      Start Free Trial
+                      <ChevronRight className="ml-2 h-4 w-4" />
+                    </Button>
+                  </Link>
                   <Button size="lg" variant="outline" className="font-medium">
                     Schedule a Demo
                   </Button>
@@ -63,7 +65,7 @@ export default function LandingPage() {
             <div className="grid gap-8 md:grid-cols-3">
               {/* Feature 1 */}
               <div className="bg-card flex flex-col items-center rounded-xl p-6 text-center shadow-sm">
-                <div className="bg-primary/10 mb-4 flex h-16 w-16 items-center justify-center rounded-full">
+                <div className="bg-red-300 mb-4 flex h-16 w-16 items-center justify-center rounded-full">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="32"
@@ -97,7 +99,7 @@ export default function LandingPage() {
 
               {/* Feature 2 */}
               <div className="bg-card flex flex-col items-center rounded-xl p-6 text-center shadow-sm">
-                <div className="bg-primary/10 mb-4 flex h-16 w-16 items-center justify-center rounded-full">
+                <div className="bg-yellow-300 mb-4 flex h-16 w-16 items-center justify-center rounded-full">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="32"
@@ -127,7 +129,7 @@ export default function LandingPage() {
 
               {/* Feature 3 */}
               <div className="bg-card flex flex-col items-center rounded-xl p-6 text-center shadow-sm">
-                <div className="bg-primary/10 mb-4 flex h-16 w-16 items-center justify-center rounded-full">
+                <div className="bg-blue-300 mb-4 flex h-16 w-16 items-center justify-center rounded-full">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="32"
