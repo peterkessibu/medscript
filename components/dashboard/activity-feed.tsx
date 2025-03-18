@@ -95,8 +95,8 @@ export function ActivityFeed() {
                     : "Pending"}
               </Badge>
             </div>
-            <p className="text-sm text-muted-foreground">{item.description}</p>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <p className="text-muted-foreground text-sm">{item.description}</p>
+            <div className="text-muted-foreground flex items-center gap-2 text-xs">
               <span>
                 {item.activityType === "recording"
                   ? "Recording"

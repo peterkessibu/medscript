@@ -26,20 +26,20 @@ export function DashboardPage() {
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full bg-background">
+      <div className="bg-background flex min-h-screen w-full">
         <DashboardSidebar />
         <SidebarInset className="w-full">
           <div className="flex flex-col">
-            <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background px-6">
+            <header className="bg-background sticky top-0 z-10 flex h-16 items-center gap-4 border-b px-6">
               <SidebarTrigger />
               <div className="flex flex-1 items-center gap-4">
                 <form className="flex-1 md:max-w-sm">
                   <div className="relative">
-                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                    <Search className="text-muted-foreground absolute top-2.5 left-2.5 h-4 w-4" />
                     <Input
                       type="search"
                       placeholder="Search recordings, patients..."
-                      className="w-full bg-background pl-8 md:w-[300px]"
+                      className="bg-background w-full pl-8 md:w-[300px]"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                     />
@@ -67,7 +67,7 @@ export function DashboardPage() {
                 </div>
               </div>
             </header>
-            <main className="flex-1 p-6 w-full">
+            <main className="w-full flex-1 p-6">
               <div className="flex flex-col gap-6">
                 <div className="flex items-center justify-between">
                   <h1 className="text-3xl font-bold tracking-tight">

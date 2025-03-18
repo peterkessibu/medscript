@@ -24,7 +24,7 @@ export function DashboardSidebar() {
           </Avatar>
           <div className="flex flex-col">
             <span className="text-sm font-medium">Dr. Jane Smith</span>
-            <span className="text-xs text-muted-foreground">
+            <span className="text-muted-foreground text-xs">
               Family Medicine
             </span>
           </div>
@@ -65,7 +65,7 @@ export function DashboardSidebar() {
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter>
-        <div className="p-4 text-xs text-muted-foreground">
+        <div className="text-muted-foreground p-4 text-xs">
           <p>© 2025 MedRecord Pro</p>
         </div>
       </SidebarFooter>

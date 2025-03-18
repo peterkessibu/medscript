@@ -69,24 +69,26 @@ export default function TestimonialCarousel() {
             <div key={testimonial.id} className="w-full flex-shrink-0 px-4">
               <Card className="border-none shadow-md">
                 <CardContent className="p-6 md:p-8">
-                  <div className="flex flex-col items-center text-center space-y-4">
+                  <div className="flex flex-col items-center space-y-4 text-center">
                     <div className="relative mb-2">
-                      <Quote className="h-10 w-10 text-primary/20 absolute -top-4 -left-4" />
-                      <p className="text-lg relative z-10">
+                      <Quote className="text-primary/20 absolute -top-4 -left-4 h-10 w-10" />
+                      <p className="relative z-10 text-lg">
                         {testimonial.quote}
                       </p>
                     </div>
                     <div className="mt-6 flex flex-col items-center">
-                      <div className="h-16 w-16 rounded-full overflow-hidden mb-3">
+                      <div className="mb-3 h-16 w-16 overflow-hidden rounded-full">
                         <Image
                           src={testimonial.image || "/placeholder.svg"}
+                          width={100}
+                          height={100}
                           alt={testimonial.author}
                           className="h-full w-full object-cover"
                         />
                       </div>
                       <div>
                         <p className="font-semibold">{testimonial.author}</p>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-muted-foreground text-sm">
                           {testimonial.title}
                         </p>
                       </div>
@@ -99,7 +101,7 @@ export default function TestimonialCarousel() {
         </div>
       </div>
 
-      <div className="flex justify-center mt-6 gap-2">
+      <div className="mt-6 flex justify-center gap-2">
         <Button
           variant="outline"
           size="icon"
@@ -114,7 +116,7 @@ export default function TestimonialCarousel() {
             key={index}
             variant="ghost"
             size="sm"
-            className={`w-2 h-2 p-0 rounded-full ${index === activeIndex ? "bg-primary" : "bg-muted-foreground/30"}`}
+            className={`h-2 w-2 rounded-full p-0 ${index === activeIndex ? "bg-primary" : "bg-muted-foreground/30"}`}
             onClick={() => {
               setAutoplay(false);
               setActiveIndex(index);

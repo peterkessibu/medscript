@@ -21,11 +21,11 @@ import {
 
 export default function SignUpPage() {
   return (
-    <div className="min-h-screen flex flex-col">
-      <div className="flex-1 flex items-center justify-center p-4">
+    <div className="flex min-h-screen flex-col">
+      <div className="flex flex-1 items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
-            <Link href="/" className="inline-flex items-center gap-2 mb-4">
+            <Link href="/" className="mb-4 inline-flex items-center gap-2">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
@@ -42,7 +42,7 @@ export default function SignUpPage() {
                 <path d="M12 14v7"></path>
                 <path d="M12 14a2 2 0 0 0 2-2V6H10v6a2 2 0 0 0 2 2Z"></path>
               </svg>
-              <span className="font-bold text-xl">MediScript</span>
+              <span className="text-xl font-bold">MediScript</span>
             </Link>
             <CardTitle className="text-2xl font-bold tracking-tight">
               Create your account
@@ -66,10 +66,10 @@ export default function SignUpPage() {
             <div className="grid gap-2">
               <Label htmlFor="password">Password</Label>
               <Input id="password" type="password" />
-              <div className="h-1 w-full bg-muted overflow-hidden rounded-full">
+              <div className="bg-muted h-1 w-full overflow-hidden rounded-full">
                 <div className="bg-primary h-full w-1/3" />
               </div>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-muted-foreground text-xs">
                 Use 8+ characters with a mix of letters, numbers & symbols
               </p>
             </div>
@@ -123,7 +123,7 @@ export default function SignUpPage() {
                 <span className="w-full border-t" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-background px-2 text-muted-foreground">
+                <span className="bg-background text-muted-foreground px-2">
                   Or continue with
                 </span>
               </div>
@@ -135,7 +135,7 @@ export default function SignUpPage() {
           </CardContent>
 
           <CardFooter>
-            <p className="text-center text-sm text-muted-foreground w-full">
+            <p className="text-muted-foreground w-full text-center text-sm">
               Already have an account?{" "}
               <Link href="/login" className="text-primary hover:underline">
                 Log in

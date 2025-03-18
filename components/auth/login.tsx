@@ -49,7 +49,7 @@ export default function LoginModal({
       <DialogContent className="sm:max-w-md">
         <DialogHeader className="text-center">
           <div className="mx-auto">
-            <Link href="/" className="inline-flex items-center gap-2 mb-4">
+            <Link href="/" className="mb-4 inline-flex items-center gap-2">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
@@ -66,7 +66,7 @@ export default function LoginModal({
                 <path d="M12 14v7"></path>
                 <path d="M12 14a2 2 0 0 0 2-2V6H10v6a2 2 0 0 0 2 2Z"></path>
               </svg>
-              <span className="font-bold text-xl">MediScript</span>
+              <span className="text-xl font-bold">MediScript</span>
             </Link>
           </div>
           <DialogTitle className="text-2xl font-bold tracking-tight">
@@ -95,7 +95,7 @@ export default function LoginModal({
               <Label htmlFor="password">Password</Label>
               <Link
                 href="/forgot-password"
-                className="text-sm text-primary hover:underline"
+                className="text-primary text-sm hover:underline"
               >
                 Forgot password?
               </Link>
@@ -125,7 +125,7 @@ export default function LoginModal({
               <span className="w-full border-t" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">
+              <span className="bg-background text-muted-foreground px-2">
                 Or continue with
               </span>
             </div>
@@ -137,12 +137,12 @@ export default function LoginModal({
             </Button>
           </div>
 
-          <div className="text-center text-sm text-muted-foreground">
+          <div className="text-muted-foreground text-center text-sm">
             Don&apos;t have an account?{" "}
             {onSwitchToSignUp ? (
               <Button
                 variant="link"
-                className="p-0 h-auto font-normal"
+                className="h-auto p-0 font-normal"
                 onClick={() => {
                   onClose();
                   onSwitchToSignUp();

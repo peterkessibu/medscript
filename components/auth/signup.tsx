@@ -89,7 +89,7 @@ export default function SignUpModal({
       <DialogContent className="sm:max-w-md">
         <DialogHeader className="text-center">
           <div className="mx-auto">
-            <Link href="/" className="inline-flex items-center gap-2 mb-4">
+            <Link href="/" className="mb-4 inline-flex items-center gap-2">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
@@ -106,7 +106,7 @@ export default function SignUpModal({
                 <path d="M12 14v7"></path>
                 <path d="M12 14a2 2 0 0 0 2-2V6H10v6a2 2 0 0 0 2 2Z"></path>
               </svg>
-              <span className="font-bold text-xl">MediScript</span>
+              <span className="text-xl font-bold">MediScript</span>
             </Link>
           </div>
           <DialogTitle className="text-2xl font-bold tracking-tight">
@@ -117,7 +117,7 @@ export default function SignUpModal({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div className="grid gap-2">
             <Label htmlFor="name">Full Name</Label>
             <Input
@@ -150,10 +150,10 @@ export default function SignUpModal({
               onChange={(e) => setPassword(e.target.value)}
               required
             />
-            <div className="h-1 w-full bg-muted overflow-hidden rounded-full">
+            <div className="bg-muted h-1 w-full overflow-hidden rounded-full">
               <div className={`h-full ${strengthClasses[passwordStrength]}`} />
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-muted-foreground text-xs">
               Use 8+ characters with a mix of letters, numbers & symbols
             </p>
           </div>
@@ -218,7 +218,7 @@ export default function SignUpModal({
               <span className="w-full border-t" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">
+              <span className="bg-background text-muted-foreground px-2">
                 Or continue with
               </span>
             </div>
@@ -230,12 +230,12 @@ export default function SignUpModal({
             </Button>
           </div>
 
-          <div className="text-center text-sm text-muted-foreground">
+          <div className="text-muted-foreground text-center text-sm">
             Already have an account?{" "}
             {onSwitchToLogin ? (
               <Button
                 variant="link"
-                className="p-0 h-auto font-normal"
+                className="h-auto p-0 font-normal"
                 onClick={() => {
                   onClose();
                   onSwitchToLogin();

@@ -73,11 +73,11 @@ export function AppointmentsCalendar() {
               />
               <AvatarFallback>{appointment.patientInitials}</AvatarFallback>
             </Avatar>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium">
                 {appointment.patientName}
               </p>
-              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+              <div className="text-muted-foreground flex items-center gap-1 text-xs">
                 <Clock className="h-3 w-3" />
                 <span>{appointment.time}</span>
                 <span>•</span>

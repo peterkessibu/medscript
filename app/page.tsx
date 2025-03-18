@@ -11,20 +11,20 @@ export default function LandingPage() {
     <div className="flex min-h-screen flex-col">
       <Header />
 
-      <main className="flex-1 z-0">
+      <main className="z-0 flex-1">
         {/* Hero Section */}
         <section className="bg-gradient-to-b from-[#E6F3F7] to-white py-16 md:py-24">
           <div className="container px-4 md:px-6">
-            <div className="grid gap-6 lg:grid-cols-2 lg:gap-12 items-center">
+            <div className="grid items-center gap-6 lg:grid-cols-2 lg:gap-12">
               <div className="space-y-4">
-                <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl text-primary">
+                <h1 className="text-primary text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl">
                   Transform Your Patient Interactions with MediScript
                 </h1>
-                <p className="text-muted-foreground md:text-xl max-w-[600px]">
+                <p className="text-muted-foreground max-w-[600px] md:text-xl">
                   Real-time medical transcription and intelligent note-taking
                   for healthcare professionals
                 </p>
-                <div className="flex flex-col sm:flex-row gap-3 pt-4">
+                <div className="flex flex-col gap-3 pt-4 sm:flex-row">
                   <Button size="lg" className="font-medium">
                     Start Free Trial
                     <ChevronRight className="ml-2 h-4 w-4" />
@@ -34,11 +34,12 @@ export default function LandingPage() {
                   </Button>
                 </div>
               </div>
-              <div className="relative h-[400px] w-full rounded-xl overflow-hidden shadow-xl">
+              <div className="relative h-[400px] w-full overflow-hidden rounded-xl shadow-xl">
                 <Image
                   src="/placeholder.svg?height=800&width=1200"
                   alt="Healthcare professional using MediScript"
-                  fill
+                  width={1200}
+                  height={800}
                   className="object-cover"
                   priority
                 />
@@ -50,19 +51,19 @@ export default function LandingPage() {
         {/* Key Features Section */}
         <section className="py-16 md:py-24">
           <div className="container px-4 md:px-6">
-            <div className="text-center mb-12">
+            <div className="mb-12 text-center">
               <h2 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
                 Powerful Features for Healthcare Professionals
               </h2>
-              <p className="mt-4 text-xl text-muted-foreground max-w-[800px] mx-auto">
+              <p className="text-muted-foreground mx-auto mt-4 max-w-[800px] text-xl">
                 Designed to streamline your workflow and improve patient care
               </p>
             </div>
 
-            <div className="grid md:grid-cols-3 gap-8">
+            <div className="grid gap-8 md:grid-cols-3">
               {/* Feature 1 */}
-              <div className="flex flex-col items-center text-center p-6 bg-card rounded-xl shadow-sm">
-                <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+              <div className="bg-card flex flex-col items-center rounded-xl p-6 text-center shadow-sm">
+                <div className="bg-primary/10 mb-4 flex h-16 w-16 items-center justify-center rounded-full">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="32"
@@ -86,7 +87,7 @@ export default function LandingPage() {
                     <path d="M17 19h4"></path>
                   </svg>
                 </div>
-                <h3 className="text-xl font-bold mb-2">
+                <h3 className="mb-2 text-xl font-bold">
                   Real-time Transcription
                 </h3>
                 <p className="text-muted-foreground">
@@ -95,8 +96,8 @@ export default function LandingPage() {
               </div>
 
               {/* Feature 2 */}
-              <div className="flex flex-col items-center text-center p-6 bg-card rounded-xl shadow-sm">
-                <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+              <div className="bg-card flex flex-col items-center rounded-xl p-6 text-center shadow-sm">
+                <div className="bg-primary/10 mb-4 flex h-16 w-16 items-center justify-center rounded-full">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="32"
@@ -116,7 +117,7 @@ export default function LandingPage() {
                     <path d="M9 17h6"></path>
                   </svg>
                 </div>
-                <h3 className="text-xl font-bold mb-2">
+                <h3 className="mb-2 text-xl font-bold">
                   Intelligent Summarization
                 </h3>
                 <p className="text-muted-foreground">
@@ -125,8 +126,8 @@ export default function LandingPage() {
               </div>
 
               {/* Feature 3 */}
-              <div className="flex flex-col items-center text-center p-6 bg-card rounded-xl shadow-sm">
-                <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+              <div className="bg-card flex flex-col items-center rounded-xl p-6 text-center shadow-sm">
+                <div className="bg-primary/10 mb-4 flex h-16 w-16 items-center justify-center rounded-full">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="32"
@@ -151,7 +152,7 @@ export default function LandingPage() {
                     <path d="M12 7v10"></path>
                   </svg>
                 </div>
-                <h3 className="text-xl font-bold mb-2">Secure & Compliant</h3>
+                <h3 className="mb-2 text-xl font-bold">Secure & Compliant</h3>
                 <p className="text-muted-foreground">
                   HIPAA-compliant platform designed for healthcare privacy
                 </p>
@@ -161,32 +162,32 @@ export default function LandingPage() {
         </section>
 
         {/* Social Proof Section */}
-        <section className="py-16 md:py-24 bg-muted/50">
+        <section className="bg-muted/50 py-16 md:py-24">
           <div className="container px-4 md:px-6">
-            <div className="text-center mb-12">
+            <div className="mb-12 text-center">
               <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
                 Trusted by Healthcare Professionals
               </h2>
-              <p className="mt-4 text-xl text-muted-foreground">
+              <p className="text-muted-foreground mt-4 text-xl">
                 Join thousands of medical practitioners who rely on MediScript
               </p>
             </div>
 
             {/* Key Metrics */}
-            <div className="grid grid-cols-2 gap-4 mb-16">
+            <div className="mb-16 grid grid-cols-2 gap-4">
               <div className="bg-background rounded-xl p-8 text-center shadow-sm">
-                <p className="text-4xl md:text-5xl font-bold text-primary mb-2">
+                <p className="text-primary mb-2 text-4xl font-bold md:text-5xl">
                   5,000+
                 </p>
-                <p className="text-lg text-muted-foreground">
+                <p className="text-muted-foreground text-lg">
                   Healthcare Professionals
                 </p>
               </div>
               <div className="bg-background rounded-xl p-8 text-center shadow-sm">
-                <p className="text-4xl md:text-5xl font-bold text-primary mb-2">
+                <p className="text-primary mb-2 text-4xl font-bold md:text-5xl">
                   2.5M+
                 </p>
-                <p className="text-lg text-muted-foreground">
+                <p className="text-muted-foreground text-lg">
                   Patient Interactions Transcribed
                 </p>
               </div>
@@ -197,14 +198,14 @@ export default function LandingPage() {
 
             {/* Partner Logos */}
             <div className="mt-16">
-              <p className="text-center text-sm text-muted-foreground mb-8">
+              <p className="text-muted-foreground mb-8 text-center text-sm">
                 TRUSTED BY LEADING MEDICAL INSTITUTIONS
               </p>
-              <div className="flex flex-wrap justify-center items-center gap-8 md:gap-16">
+              <div className="flex flex-wrap items-center justify-center gap-8 md:gap-16">
                 {[1, 2, 3, 4, 5].map((i) => (
                   <div
                     key={i}
-                    className="h-12 w-32 bg-muted/30 rounded flex items-center justify-center"
+                    className="bg-muted/30 flex h-12 w-32 items-center justify-center rounded"
                   >
                     <span className="text-muted-foreground font-medium">
                       Partner {i}

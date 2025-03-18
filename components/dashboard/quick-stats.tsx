@@ -9,31 +9,31 @@ export function QuickStats() {
           <CardTitle className="text-sm font-medium">
             Total Recordings
           </CardTitle>
-          <FileText className="h-4 w-4 text-muted-foreground" />
+          <FileText className="text-muted-foreground h-4 w-4" />
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">248</div>
-          <p className="text-xs text-muted-foreground">+12 from last month</p>
+          <p className="text-muted-foreground text-xs">+12 from last month</p>
         </CardContent>
       </Card>
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Recent Patients</CardTitle>
-          <Users className="h-4 w-4 text-muted-foreground" />
+          <Users className="text-muted-foreground h-4 w-4" />
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">42</div>
-          <p className="text-xs text-muted-foreground">+4 new this week</p>
+          <p className="text-muted-foreground text-xs">+4 new this week</p>
         </CardContent>
       </Card>
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Hours Saved</CardTitle>
-          <Clock className="h-4 w-4 text-muted-foreground" />
+          <Clock className="text-muted-foreground h-4 w-4" />
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">36.5</div>
-          <p className="text-xs text-muted-foreground">~8.5 hours per week</p>
+          <p className="text-muted-foreground text-xs">~8.5 hours per week</p>
         </CardContent>
       </Card>
     </div>

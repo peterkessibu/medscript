@@ -2,9 +2,9 @@ import Link from "next/link";
 
 export default function Footer() {
   return (
-    <footer className="bg-muted py-12 border-t">
+    <footer className="bg-muted border-t py-12">
       <div className="container px-4 md:px-6">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
           <div className="space-y-4">
             <div className="flex items-center space-x-2">
               <svg
@@ -23,9 +23,9 @@ export default function Footer() {
                 <path d="M12 14v7"></path>
                 <path d="M12 14a2 2 0 0 0 2-2V6H10v6a2 2 0 0 0 2 2Z"></path>
               </svg>
-              <span className="font-bold text-xl">MediScript</span>
+              <span className="text-xl font-bold">MediScript</span>
             </div>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-muted-foreground text-sm">
               Transforming patient interactions with AI-powered medical
               transcription and note-taking.
             </p>
@@ -114,12 +114,12 @@ export default function Footer() {
           </div>
 
           <div>
-            <h3 className="text-sm font-medium mb-4">Company</h3>
+            <h3 className="mb-4 text-sm font-medium">Company</h3>
             <ul className="space-y-3">
               <li>
                 <Link
                   href="#"
-                  className="text-sm text-muted-foreground hover:text-primary"
+                  className="text-muted-foreground hover:text-primary text-sm"
                 >
                   About Us
                 </Link>
@@ -127,7 +127,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="#"
-                  className="text-sm text-muted-foreground hover:text-primary"
+                  className="text-muted-foreground hover:text-primary text-sm"
                 >
                   Careers
                 </Link>
@@ -135,7 +135,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="#"
-                  className="text-sm text-muted-foreground hover:text-primary"
+                  className="text-muted-foreground hover:text-primary text-sm"
                 >
                   Blog
                 </Link>
@@ -143,7 +143,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="#"
-                  className="text-sm text-muted-foreground hover:text-primary"
+                  className="text-muted-foreground hover:text-primary text-sm"
                 >
                   Press
                 </Link>
@@ -152,12 +152,12 @@ export default function Footer() {
           </div>
 
           <div>
-            <h3 className="text-sm font-medium mb-4">Resources</h3>
+            <h3 className="mb-4 text-sm font-medium">Resources</h3>
             <ul className="space-y-3">
               <li>
                 <Link
                   href="#"
-                  className="text-sm text-muted-foreground hover:text-primary"
+                  className="text-muted-foreground hover:text-primary text-sm"
                 >
                   Documentation
                 </Link>
@@ -165,7 +165,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="#"
-                  className="text-sm text-muted-foreground hover:text-primary"
+                  className="text-muted-foreground hover:text-primary text-sm"
                 >
                   Help Center
                 </Link>
@@ -173,7 +173,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="#"
-                  className="text-sm text-muted-foreground hover:text-primary"
+                  className="text-muted-foreground hover:text-primary text-sm"
                 >
                   Community
                 </Link>
@@ -181,7 +181,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="#"
-                  className="text-sm text-muted-foreground hover:text-primary"
+                  className="text-muted-foreground hover:text-primary text-sm"
                 >
                   Webinars
                 </Link>
@@ -190,12 +190,12 @@ export default function Footer() {
           </div>
 
           <div>
-            <h3 className="text-sm font-medium mb-4">Legal</h3>
+            <h3 className="mb-4 text-sm font-medium">Legal</h3>
             <ul className="space-y-3">
               <li>
                 <Link
                   href="#"
-                  className="text-sm text-muted-foreground hover:text-primary"
+                  className="text-muted-foreground hover:text-primary text-sm"
                 >
                   Privacy Policy
                 </Link>
@@ -203,7 +203,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="#"
-                  className="text-sm text-muted-foreground hover:text-primary"
+                  className="text-muted-foreground hover:text-primary text-sm"
                 >
                   Terms of Service
                 </Link>
@@ -211,7 +211,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="#"
-                  className="text-sm text-muted-foreground hover:text-primary"
+                  className="text-muted-foreground hover:text-primary text-sm"
                 >
                   HIPAA Compliance
                 </Link>
@@ -219,7 +219,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="#"
-                  className="text-sm text-muted-foreground hover:text-primary"
+                  className="text-muted-foreground hover:text-primary text-sm"
                 >
                   Cookie Policy
                 </Link>
@@ -228,7 +228,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 pt-8 border-t text-center text-sm text-muted-foreground">
+        <div className="text-muted-foreground mt-12 border-t pt-8 text-center text-sm">
           <p>© {new Date().getFullYear()} MediScript. All rights reserved.</p>
           <p className="mt-2">
             MediScript is HIPAA-compliant and designed for healthcare privacy.

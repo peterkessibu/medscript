@@ -16,13 +16,13 @@ export default function LanguageSelector({
   languages,
 }) {
   return (
-    <div className="space-y-4 p-4 bg-slate-50 rounded-lg shadow-sm border border-slate-200">
+    <div className="space-y-4 rounded-lg border border-slate-200 bg-slate-50 p-4 shadow-sm">
       <div className="flex items-center justify-between border-b pb-2">
         <Label className="text-lg font-medium text-slate-800">
           Language Settings
         </Label>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="space-y-2">
           <Label
             htmlFor="source-language"
@@ -33,7 +33,7 @@ export default function LanguageSelector({
           <Select value={sourceLanguage} onValueChange={setSourceLanguage}>
             <SelectTrigger
               id="source-language"
-              className="w-full bg-white focus:ring-2 focus:ring-blue-500 transition-all"
+              className="w-full bg-white transition-all focus:ring-2 focus:ring-blue-500"
             >
               <SelectValue placeholder="Select source language" />
             </SelectTrigger>
@@ -60,7 +60,7 @@ export default function LanguageSelector({
           <Select value={targetLanguage} onValueChange={setTargetLanguage}>
             <SelectTrigger
               id="target-language"
-              className="w-full bg-white focus:ring-2 focus:ring-blue-500 transition-all"
+              className="w-full bg-white transition-all focus:ring-2 focus:ring-blue-500"
             >
               <SelectValue placeholder="Select target language" />
             </SelectTrigger>
