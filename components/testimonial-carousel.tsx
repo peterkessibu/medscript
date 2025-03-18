@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Quote } from "lucide-react";
@@ -62,8 +63,7 @@ export default function TestimonialCarousel() {
     <div className="relative">
       <div className="overflow-hidden">
         <div
-          className="flex transition-transform duration-500 ease-in-out"
-          style={{ transform: `translateX(-${activeIndex * 100}%)` }}
+          className={`flex transition-transform duration-500 ease-in-out -translate-x-[${activeIndex * 100}%]`}
         >
           {testimonials.map((testimonial) => (
             <div key={testimonial.id} className="w-full flex-shrink-0 px-4">
@@ -78,7 +78,7 @@ export default function TestimonialCarousel() {
                     </div>
                     <div className="mt-6 flex flex-col items-center">
                       <div className="h-16 w-16 rounded-full overflow-hidden mb-3">
-                        <img
+                        <Image
                           src={testimonial.image || "/placeholder.svg"}
                           alt={testimonial.author}
                           className="h-full w-full object-cover"
