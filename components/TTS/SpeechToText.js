@@ -3,14 +3,11 @@ import { useState, useRef, useEffect } from "react";
 import axios from "axios";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import {
-  SidebarTrigger,
-  SidebarProvider,
-  SidebarInset,
-} from "@/components/ui/sidebar";
+import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import LanguageSelector from "./LanguageSelector";
 import TranscriptionDisplay from "./TranscriptionDisplay";
-import { TTSSidebar } from "./TTSSidebar";
+import AudioVisualizer from "./AudioVisualiser";
+import { Mic, StopCircle } from "lucide-react";
 
 export default function SpeechToTextPage() {
   const [isRecognizing, setIsRecognizing] = useState(false);
@@ -99,17 +96,9 @@ export default function SpeechToTextPage() {
   return (
     <SidebarProvider>
       <div className="bg-background flex min-h-screen w-full">
-        <TTSSidebar />
         <SidebarInset className="w-full">
           <div className="flex flex-col">
-            <header className="bg-background sticky top-0 z-10 flex h-16 items-center gap-4 border-b px-6">
-              <SidebarTrigger />
-              <div className="flex flex-1 items-center">
-                <h1 className="text-2xl font-bold">Medical Transcription</h1>
-              </div>
-            </header>
-
-            <main className="flex-1 p-6">
+            <main className="flex-1">
               <Card>
                 <CardHeader>
                   <CardTitle>Speech-to-Text & Translation</CardTitle>
@@ -122,14 +111,26 @@ export default function SpeechToTextPage() {
                     setTargetLanguage={setTargetLanguage}
                     languages={languages}
                   />
-                  <Button
-                    onClick={toggleRecognition}
-                    className={
-                      isRecognizing ? "bg-red-500 hover:bg-red-600" : ""
-                    }
-                  >
-                    {isRecognizing ? "Stop Recognition" : "Start Recognition"}
-                  </Button>
+                  <div className="my-6 flex justify-center">
+                    <div className="relative flex h-44 w-44 items-center justify-center">
+                      <AudioVisualizer isRecognizing={isRecognizing} />
+                      <Button
+                        onClick={toggleRecognition}
+                        className={`absolute inset-0 m-auto flex h-25 w-25 items-center justify-center rounded-full shadow-lg ${
+                          isRecognizing
+                            ? "bg-red-500 hover:bg-red-600"
+                            : "bg-blue-500 hover:bg-blue-600"
+                        }`}
+                      >
+                        {isRecognizing ? (
+                          <StopCircle className="size-8" />
+                        ) : (
+                          <Mic className="size-8" />
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+
                   <TranscriptionDisplay
                     transcription={transcription}
                     translation={translation}

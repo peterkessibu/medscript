@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronRight } from "lucide-react";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
-import TestimonialCarousel from "@/components/testimonial-carousel";
+import TestimonialCarousel from "@/components/Landing/testimonial-carousel";
 import CTASection from "@/components/Landing/cta-section";
 
 export default function LandingPage() {

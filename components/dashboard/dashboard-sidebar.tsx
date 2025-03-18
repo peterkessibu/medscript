@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Sidebar,
@@ -30,38 +31,60 @@ export function DashboardSidebar() {
           </div>
         </div>
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="py-2">
+        <div className="mb-4 px-4">
+          <div className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+            Main Navigation
+          </div>
+        </div>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton>
-              <FileText className="h-4 w-4" />
+            <Link href="/dashboard" className="w-full">
+              <SidebarMenuButton>
+                <Users className="mr-2 h-4 w-4" />
+                <span>Dashboard</span>
+              </SidebarMenuButton>
+            </Link>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <Link href="/notes" className="w-full">
+              <SidebarMenuButton>
+                <FileText className="mr-2 h-4 w-4" />
+                <span>Notes</span>
+              </SidebarMenuButton>
+            </Link>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <Link href="/text-to-speech" className="w-full">
+              <SidebarMenuButton>
+                <Calendar className="mr-2 h-4 w-4" />
+                <span>Text to Speech</span>
+              </SidebarMenuButton>
+            </Link>
+          </SidebarMenuItem>
+
+          <div className="mt-6 mb-2 px-4">
+            <div className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+              Recent Activity
+            </div>
+          </div>
+          <SidebarMenuItem>
+            <SidebarMenuButton className="bg-muted/50 hover:bg-muted">
+              <FileText className="mr-2 h-4 w-4" />
               <span>Recent Recordings</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton>
-              <Users className="h-4 w-4" />
-              <span>Patients</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton>
-              <FileText className="h-4 w-4" />
-              <span>Templates</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton>
-              <Calendar className="h-4 w-4" />
-              <span>Appointments</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton>
-              <Settings className="h-4 w-4" />
-              <span>Settings</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+
+          <div className="mt-auto pt-4">
+            <SidebarMenuItem>
+              <Link href="/settings" className="w-full">
+                <SidebarMenuButton>
+                  <Settings className="mr-2 h-4 w-4" />
+                  <span>Settings</span>
+                </SidebarMenuButton>
+              </Link>
+            </SidebarMenuItem>
+          </div>
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter>
