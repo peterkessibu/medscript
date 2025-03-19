@@ -1,8 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Clock, Search, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
+
+// Extend the Window interface
+declare global {
+  interface Window {
+    setActiveTab?: React.Dispatch<React.SetStateAction<string>>;
+  }
+}
 import {
   Card,
   CardContent,
@@ -23,9 +30,16 @@ export function DashboardPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("dashboard");
 
+  useEffect(() => {
+    window.setActiveTab = setActiveTab;
+    return () => {
+      delete window.setActiveTab;
+    };
+  }, []);
+
   return (
     <SidebarProvider>
-      <div className="bg-background flex min-h-screen w-full">
+      <div className="flex min-h-screen w-full">
         <SidebarInset className="w-full">
           <div className="flex flex-col">
             <div className="px-6 pt-4">
@@ -87,8 +101,8 @@ export function DashboardPage() {
 
                       <QuickStats />
 
-                      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                        <Card className="col-span-2">
+                      <div className="grid gap-6 md:grid-cols-2">
+                        <Card>
                           <CardHeader>
                             <CardTitle>Recent Activity</CardTitle>
                             <CardDescription>

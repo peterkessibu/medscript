@@ -22,7 +22,6 @@ import {
 import axios from "axios";
 
 export default function NotesPage() {
-  // State management
   const [transcriptionText, setTranscriptionText] = useState("");
   const [shouldProcess, setShouldProcess] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -62,7 +61,13 @@ export default function NotesPage() {
     });
   };
 
-  // Update the useEffect for better error handling
+  useEffect(() => {
+    const importedText = localStorage.getItem("soapNoteText");
+    if (importedText) {
+      setTranscriptionText(importedText);
+      localStorage.removeItem("soapNoteText");
+    }
+  }, []);
 
   useEffect(() => {
     // Only run when shouldProcess is true
@@ -105,7 +110,6 @@ export default function NotesPage() {
         console.log("Received response:", response.status);
 
         if (response.data && response.data.enhancedStructure) {
-          console.log("Setting processed note with data from API");
           setProcessedNote(response.data.enhancedStructure);
         } else {
           console.error("Invalid API response format:", response.data);
@@ -166,17 +170,17 @@ export default function NotesPage() {
   };
 
   return (
-    <div className="container mx-auto max-w-6xl px-4 py-6">
-      <header className="mb-6">
+    <div className="mx-auto max-w-7xl items-center justify-center px-4 py-6">
+      <header className="mb-6 text-center">
         <h1 className="text-3xl font-bold">Clinical Notes</h1>
         <p className="text-muted-foreground mt-1">
           Convert transcribed conversations into structured SOAP notes
         </p>
       </header>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid w-full justify-center gap-6 md:grid-cols-2">
         {/* Input Section */}
-        <Card className="md:col-span-1">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
               <span className="flex items-center gap-2">
@@ -221,7 +225,7 @@ export default function NotesPage() {
         </Card>
 
         {/* Output Section */}
-        <Card className="md:col-span-1">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
               <span>SOAP Note</span>
