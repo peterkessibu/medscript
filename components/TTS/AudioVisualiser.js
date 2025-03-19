@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export default function AudioVisualizer({ isRecognizing }) {
   const canvasRef = useRef(null);
@@ -7,30 +7,47 @@ export default function AudioVisualizer({ isRecognizing }) {
   const analyserRef = useRef(null);
   const sourceRef = useRef(null);
   const animationRef = useRef(null);
+  const [isClient, setIsClient] = useState(false);
+
+  // Set client-side flag after mounting
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   useEffect(() => {
+    // Only run visualization on client side
+    if (!isClient) return;
+
+    // Only proceed if canvas is available
+    if (!canvasRef.current) return;
+
     let audioContext;
     let analyser;
     let microphone;
 
     const startVisualization = async () => {
       try {
+        // Request microphone access
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: true,
         });
 
+        // Create audio context and analyzer
         audioContext = new (window.AudioContext || window.webkitAudioContext)();
         analyser = audioContext.createAnalyser();
         microphone = audioContext.createMediaStreamSource(stream);
 
+        // Configure analyzer
         analyser.fftSize = 256;
         analyser.smoothingTimeConstant = 0.8;
         microphone.connect(analyser);
 
+        // Store references
         audioContextRef.current = audioContext;
         analyserRef.current = analyser;
         sourceRef.current = microphone;
 
+        // Start visualization
         visualize();
       } catch (err) {
         console.error("Error accessing microphone:", err);
@@ -92,16 +109,27 @@ export default function AudioVisualizer({ isRecognizing }) {
 
     startVisualization();
 
+    // Cleanup function
     return () => {
       cancelAnimationFrame(animationRef.current);
+
       if (sourceRef.current) {
         sourceRef.current.disconnect();
       }
-      if (audioContextRef.current) {
-        audioContextRef.current.close();
+
+      if (
+        audioContextRef.current &&
+        audioContextRef.current.state !== "closed"
+      ) {
+        audioContextRef.current.close().catch((err) => {
+          console.error("Error closing audio context:", err);
+        });
       }
     };
-  }, [isRecognizing]);
+  }, [isRecognizing, isClient]);
+
+  // Only render canvas on client side
+  if (!isClient) return null;
 
   return (
     <canvas

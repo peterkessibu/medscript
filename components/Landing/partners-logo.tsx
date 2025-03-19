@@ -47,7 +47,7 @@ export default function PartnersLogo() {
   return (
     <div>
       <div className="my-8 bg-gradient-to-t from-[#b4e1f0] to-[#c2e1eb] py-16 md:py-24">
-        <p className="text-primary mb-8 text-center text-sxl font-bold">
+        <p className="text-primary text-sxl mb-8 text-center font-bold">
           Trusted by Leading Healthcare Institutions across the Globe
         </p>
         <div className="overflow-hidden" ref={emblaRef}>
