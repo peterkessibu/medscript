@@ -4,6 +4,8 @@ import Hero from "@/components/Landing/hero";
 import CTASection from "@/components/Landing/cta-section";
 import Features from "@/components/Landing/features";
 import Social from "@/components/Landing/socials";
+import Tags from "@/components/Landing/tags";
+import PartnersLogo from "@/components/Landing/partners-logo";
 
 export default function LandingPage() {
   return (
@@ -12,10 +14,14 @@ export default function LandingPage() {
       <main className="flex flex-col">
         {/* Hero Section */}
         <Hero />
+        {/* Tags */}
+        <Tags />
         {/* Key Features Section */}
         <Features />
         {/* Social Proof Section */}
         <Social />
+        {/* Partners */}
+        <PartnersLogo />
         {/* CTA Section */}
         <CTASection />
       </main>

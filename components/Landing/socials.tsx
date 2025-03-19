@@ -1,11 +1,12 @@
 import React from "react";
+import Image from "next/image";
 import TestimonialCarousel from "@/components/Landing/testimonial-carousel";
 
 export default function Social() {
   return (
     <div>
-      <div className="bg-slate-800 py-16 md:py-24">
-        <div className="px-4 md:px-6">
+      <div className="bg-[#fbfeff] py-16 md:py-24">
+        <div>
           <div className="mb-12 text-center">
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
               Trusted by Healthcare Professionals
@@ -15,47 +16,61 @@ export default function Social() {
             </p>
           </div>
 
-          {/* Key Metrics */}
-          <div className="mb-16 grid grid-cols-2 gap-4">
-            <div className="bg-background rounded-xl p-8 text-center shadow-sm">
-              <p className="text-primary mb-2 text-4xl font-bold md:text-5xl">
-                5,000+
-              </p>
-              <p className="text-muted-foreground text-lg">
-                Healthcare Professionals
-              </p>
+          {/* Image */}
+          <div className="relative mx-4 mb-12">
+            <div className="relative flex justify-center">
+              <Image
+                src="/image_fx_4.jpg"
+                width={1200}
+                height={800}
+                alt="Healthcare professional using MediScript"
+                className="h-full w-full rounded-xl shadow-lg"
+              />
+              {/* Overlay */}
+              <div className="absolute inset-0 z-10 rounded-xl bg-gradient-to-t from-[#367e96] to-white opacity-50"></div>
+              {/* Metrics positioned on top of the image */}
+              <div className="absolute right-0 bottom-0 left-0 z-20 hidden justify-center pb-6 md:flex">
+                <div className="grid w-full max-w-5xl grid-cols-3 gap-4 px-4">
+                  <div className="rounded-xl p-6 text-center shadow-md backdrop-blur-sm">
+                    <p className="mb-2 text-4xl font-bold text-white">5,000+</p>
+                    <p className="text-lg text-white">
+                      Healthcare Professionals using MediScript
+                    </p>
+                  </div>
+                  <div className="rounded-xl p-6 text-center shadow-md backdrop-blur-sm">
+                    <p className="mb-2 text-4xl font-bold text-white">2.5M+</p>
+                    <p className="text-lg text-white">
+                      Patient Interactions Transcribed
+                    </p>
+                  </div>
+                  <div className="rounded-xl p-6 text-center shadow-md backdrop-blur-sm">
+                    <p className="mb-2 text-4xl font-bold text-white">60+</p>
+                    <p className="text-lg text-white">
+                      Hospitals and Clinics across the globe
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div className="bg-background rounded-xl p-8 text-center shadow-sm">
-              <p className="text-primary mb-2 text-4xl font-bold md:text-5xl">
-                2.5M+
-              </p>
-              <p className="text-muted-foreground text-lg">
-                Patient Interactions Transcribed
-              </p>
+            <div className="m-4 grid grid-cols-3 gap-4 md:hidden">
+              <div className="bg-background rounded-xl p-2 text-left shadow-sm">
+                <p className="mb-2 text-base font-bold">5,000+</p>
+                <p className="text-xs">
+                  Healthcare Professionals using MediScript
+                </p>
+              </div>
+              <div className="bg-background rounded-xl p-2 text-center shadow-sm">
+                <p className="mb-2 text-base font-bold">2.5M+</p>
+                <p className="text-xs">Patient Interactions Transcribed</p>
+              </div>
+              <div className="bg-background rounded-xl p-2 text-center shadow-sm">
+                <p className="mb-2 text-base font-bold">60+</p>
+                <p className="text-xs">Hospitals and Clinics Hospitals</p>
+              </div>
             </div>
           </div>
-
           {/* Testimonials */}
           <TestimonialCarousel />
-
-          {/* Partner Logos */}
-          <div className="mt-16">
-            <p className="text-muted-foreground mb-8 text-center text-sm">
-              TRUSTED BY LEADING MEDICAL INSTITUTIONS
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-8 md:gap-16">
-              {[1, 2, 3, 4, 5].map((i) => (
-                <div
-                  key={i}
-                  className="bg-muted/30 flex h-12 w-32 items-center justify-center rounded"
-                >
-                  <span className="text-muted-foreground font-medium">
-                    Partner {i}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
       </div>
     </div>

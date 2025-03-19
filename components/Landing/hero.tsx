@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, CheckCheck } from "lucide-react";
 
 const Hero = () => {
   return (
@@ -12,13 +12,26 @@ const Hero = () => {
             <h1 className="text-primary text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl">
               Transform Your Patient Interactions with MediScript
             </h1>
-            <p className="text-muted-foreground max-w-[600px] md:text-xl">
-              Real-time medical transcription and intelligent note-taking for
-              healthcare professionals
-            </p>
+            <span className="text-muted-foreground max-w-[600px] space-y-2 md:text-xl">
+              <p className="text-muted-foreground flex items-center text-sm">
+                <CheckCheck className="mr-2 size-5 text-green-500" />
+                95% Reduction in documentation time with AI automation
+              </p>
+              <p className="text-muted-foreground flex items-center text-sm">
+                <CheckCheck className="mr-2 size-5 text-green-500" />
+                10,000+ Healthcare professionals using MediScript
+              </p>
+              <p className="text-muted-foreground flex items-center text-sm">
+                <CheckCheck className="mr-2 size-5 text-green-500" />
+                99.5% Transcription accuracy
+              </p>
+            </span>
             <div className="flex flex-col gap-3 pt-4 sm:flex-row">
               <Link href={"/dashboard"} passHref>
-                <Button size="lg" className="font-medium">
+                <Button
+                  size="lg"
+                  className="active:scale:95 bg-blue-700 font-medium hover:scale-105 hover:bg-blue-700"
+                >
                   Start Free Trial
                   <ChevronRight className="ml-2 h-4 w-4" />
                 </Button>

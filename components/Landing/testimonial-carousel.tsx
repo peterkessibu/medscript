@@ -31,17 +31,60 @@ const testimonials = [
     title: "Neurologist",
     image: "/placeholder.svg?height=100&width=100",
   },
+  {
+    id: 4,
+    quote:
+      "The time savings with MediScript are incredible. I can focus more on patient care instead of paperwork.",
+    author: "Dr. James Wilson",
+    title: "Internal Medicine",
+    image: "/placeholder.svg?height=100&width=100",
+  },
+  {
+    id: 5,
+    quote:
+      "MediScript's accuracy in transcription has significantly reduced errors in my medical documentation.",
+    author: "Dr. Lisa Martinez",
+    title: "Pediatrician",
+    image: "/placeholder.svg?height=100&width=100",
+  },
+  {
+    id: 6,
+    quote:
+      "I was skeptical at first, but MediScript has proven to be an essential tool in my daily practice.",
+    author: "Dr. Robert Thompson",
+    title: "Orthopedic Surgeon",
+    image: "/placeholder.svg?height=100&width=100",
+  },
+  {
+    id: 7,
+    quote:
+      "The integration with our EHR system was seamless. MediScript saves our entire clinic countless hours each week.",
+    author: "Dr. Karen Lee",
+    title: "Dermatologist",
+    image: "/placeholder.svg?height=100&width=100",
+  },
+  {
+    id: 8,
+    quote:
+      "My patients notice I'm more present during consultations now that I'm not constantly typing notes.",
+    author: "Dr. Thomas Brown",
+    title: "Psychiatrist",
+    image: "/placeholder.svg?height=100&width=100",
+  },
 ];
 
 export default function TestimonialCarousel() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [autoplay, setAutoplay] = useState(true);
+  const visibleCount = 2;
 
   useEffect(() => {
     if (!autoplay) return;
 
     const interval = setInterval(() => {
-      setActiveIndex((current) => (current + 1) % testimonials.length);
+      setActiveIndex(
+        (current) => (current + 1) % (testimonials.length - visibleCount + 1),
+      );
     }, 5000);
 
     return () => clearInterval(interval);
@@ -49,14 +92,14 @@ export default function TestimonialCarousel() {
 
   const handlePrevious = () => {
     setAutoplay(false);
-    setActiveIndex(
-      (current) => (current - 1 + testimonials.length) % testimonials.length,
-    );
+    setActiveIndex((current) => Math.max(0, current - 1));
   };
 
   const handleNext = () => {
     setAutoplay(false);
-    setActiveIndex((current) => (current + 1) % testimonials.length);
+    setActiveIndex((current) =>
+      Math.min(testimonials.length - visibleCount, current + 1),
+    );
   };
 
   return (
@@ -64,32 +107,39 @@ export default function TestimonialCarousel() {
       <div className="overflow-hidden">
         <div
           className="flex transition-transform duration-500 ease-in-out"
-          style={{ transform: `translateX(-${activeIndex * 100}%)` }}
+          style={{
+            transform: `translateX(-${activeIndex * (100 / visibleCount)}%)`,
+          }}
         >
           {testimonials.map((testimonial) => (
-            <div key={testimonial.id} className="w-full flex-shrink-0 px-4">
-              <Card className="border-none shadow-md">
-                <CardContent className="p-6 md:p-8">
-                  <div className="flex flex-col items-center space-y-4 text-center">
+            <div
+              key={testimonial.id}
+              className={`w-1/${visibleCount} flex-shrink-0 px-2`}
+            >
+              <Card className="h-full border shadow-md">
+                <CardContent className="p-2 md:p-6">
+                  <div className="flex h-full flex-col items-center space-y-3 text-center">
                     <div className="relative mb-2">
-                      <Quote className="text-primary/20 absolute -top-4 -left-4 h-10 w-10" />
-                      <p className="relative z-10 w-full text-lg md:w-3/4">
+                      <Quote className="text-primary/20 absolute -top-2 -left-2 h-6 w-6" />
+                      <p className="relative z-10 text-sm md:text-base">
                         {testimonial.quote}
                       </p>
                     </div>
-                    <div className="mt-6 flex flex-col items-center">
-                      <div className="mb-3 h-16 w-16 overflow-hidden rounded-full">
+                    <div className="mt-auto flex flex-col items-center">
+                      <div className="mb-2 h-12 w-12 overflow-hidden rounded-full">
                         <Image
                           src={testimonial.image || "/placeholder.svg"}
                           alt={testimonial.author}
-                          width={100}
-                          height={100}
+                          width={60}
+                          height={60}
                           className="h-full w-full object-cover"
                         />
                       </div>
                       <div>
-                        <p className="font-semibold">{testimonial.author}</p>
-                        <p className="text-muted-foreground text-sm">
+                        <p className="text-sm font-semibold">
+                          {testimonial.author}
+                        </p>
+                        <p className="text-muted-foreground text-xs">
                           {testimonial.title}
                         </p>
                       </div>
@@ -108,30 +158,34 @@ export default function TestimonialCarousel() {
           size="icon"
           className="rounded-full"
           onClick={handlePrevious}
+          disabled={activeIndex === 0}
         >
-          <ChevronLeft className="h-4 w-4" />
+          <ChevronLeft className="size-5" />
         </Button>
-        {testimonials.map((_, index) => (
-          <Button
-            key={index}
-            variant="ghost"
-            size="sm"
-            className={`h-2 w-2 rounded-full p-0 ${index === activeIndex ? "bg-primary" : "bg-muted-foreground/30"}`}
-            onClick={() => {
-              setAutoplay(false);
-              setActiveIndex(index);
-            }}
-          >
-            <span className="sr-only">Go to testimonial {index + 1}</span>
-          </Button>
-        ))}
+        {Array.from({ length: testimonials.length - visibleCount + 1 }).map(
+          (_, index) => (
+            <Button
+              key={index}
+              variant="ghost"
+              size="sm"
+              className={`size-3 rounded-full p-0 ${index === activeIndex ? "bg-primary" : "bg-muted-foreground/30"}`}
+              onClick={() => {
+                setAutoplay(false);
+                setActiveIndex(index);
+              }}
+            >
+              <span className="sr-only">Go to testimonial set {index + 1}</span>
+            </Button>
+          ),
+        )}
         <Button
           variant="outline"
           size="icon"
           className="rounded-full"
           onClick={handleNext}
+          disabled={activeIndex === testimonials.length - visibleCount}
         >
-          <ChevronRight className="h-4 w-4" />
+          <ChevronRight className="size-5" />
         </Button>
       </div>
     </div>
