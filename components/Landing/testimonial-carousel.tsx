@@ -63,7 +63,8 @@ export default function TestimonialCarousel() {
     <div className="relative">
       <div className="overflow-hidden">
         <div
-          className={`flex transition-transform duration-500 ease-in-out -translate-x-[${activeIndex * 100}%]`}
+          className="flex transition-transform duration-500 ease-in-out"
+          style={{ transform: `translateX(-${activeIndex * 100}%)` }}
         >
           {testimonials.map((testimonial) => (
             <div key={testimonial.id} className="w-full flex-shrink-0 px-4">
@@ -72,7 +73,7 @@ export default function TestimonialCarousel() {
                   <div className="flex flex-col items-center space-y-4 text-center">
                     <div className="relative mb-2">
                       <Quote className="text-primary/20 absolute -top-4 -left-4 h-10 w-10" />
-                      <p className="relative z-10 text-lg">
+                      <p className="relative z-10 w-full text-lg md:w-3/4">
                         {testimonial.quote}
                       </p>
                     </div>
@@ -80,9 +81,9 @@ export default function TestimonialCarousel() {
                       <div className="mb-3 h-16 w-16 overflow-hidden rounded-full">
                         <Image
                           src={testimonial.image || "/placeholder.svg"}
+                          alt={testimonial.author}
                           width={100}
                           height={100}
-                          alt={testimonial.author}
                           className="h-full w-full object-cover"
                         />
                       </div>
@@ -109,7 +110,6 @@ export default function TestimonialCarousel() {
           onClick={handlePrevious}
         >
           <ChevronLeft className="h-4 w-4" />
-          <span className="sr-only">Previous testimonial</span>
         </Button>
         {testimonials.map((_, index) => (
           <Button
@@ -132,7 +132,6 @@ export default function TestimonialCarousel() {
           onClick={handleNext}
         >
           <ChevronRight className="h-4 w-4" />
-          <span className="sr-only">Next testimonial</span>
         </Button>
       </div>
     </div>
