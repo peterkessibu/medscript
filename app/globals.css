@@ -121,3 +121,11 @@
     @apply bg-background text-foreground;
   }
 }
+html {
+  scroll-behavior: smooth;
+}
+.transform-div {
+  transform: translateX(
+    calc(-1 * var(--active-index) * (100% / var(--visible-count)))
+  );
+}
