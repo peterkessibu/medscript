@@ -105,12 +105,7 @@ export default function Tags() {
 
           <div className="flex flex-wrap gap-2">
             {medicalTerms.map((term, index) => (
-              <Tag
-              key={index}
-              text={term}
-              delay={index * 0.1}
-              index={index}
-              />
+              <Tag key={index} text={term} delay={index * 0.1} index={index} />
             ))}
           </div>
           <div className="relative block w-full md:hidden md:w-1/3">

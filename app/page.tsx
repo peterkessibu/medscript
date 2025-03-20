@@ -6,8 +6,14 @@ import Features from "@/components/Landing/features";
 import Social from "@/components/Landing/socials";
 import Tags from "@/components/Landing/tags";
 import PartnersLogo from "@/components/Landing/partners-logo";
+import Loading from "@/components/loading";
 
 export default function LandingPage() {
+  const isLoading = false;
+
+  if (isLoading) {
+    return <Loading />;
+  }
   return (
     <div className="flex min-h-screen flex-col">
       <Header />

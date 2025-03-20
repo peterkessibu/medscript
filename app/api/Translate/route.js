@@ -52,7 +52,16 @@ export async function POST(request) {
     });
 
     // Send message to get translation
-    const prompt = `Translate the following text to ${targetLanguage}: "${text}"`;
+    const prompt = `You're processing speech-to-text transcription that may contain errors, filler words, or lack proper structure.
+
+    First, correct any grammatical errors, typos, or speech artifacts in this transcription.
+    Then structure the text properly with appropriate punctuation and paragraphs.
+    If there are any repeated phrases or sentences, include them only once in your output.
+    Finally, translate the corrected text ${targetLanguage} while preserving any medical terminology accurately.
+
+    Original transcription: "${text}"
+
+    Respond only with the translated, corrected text - no explanations or additional commentary.`;
     const result = await chatSession.sendMessage(prompt);
     const translatedText = await result.response.text();
 

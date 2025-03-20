@@ -241,8 +241,9 @@ export default function NotesPage() {
 
             <Tabs defaultValue="edit" className="w-full">
               <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="edit">Edit Sections</TabsTrigger>
                 <TabsTrigger value="preview">Preview</TabsTrigger>
+                <TabsTrigger value="edit">Edit Sections</TabsTrigger>
+
                 <TabsTrigger value="summary">Summary</TabsTrigger>
               </TabsList>
 

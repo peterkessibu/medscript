@@ -4,10 +4,10 @@ import axios from "axios";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import LanguageSelector from "./LanguageSelector";
-import TranscriptionDisplay from "./TranscriptionDisplay";
 import { Mic, StopCircle, FileText } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function SpeechToTextPage() {
   const [isRecognizing, setIsRecognizing] = useState(false);
@@ -16,6 +16,7 @@ export default function SpeechToTextPage() {
   const [sourceLanguage, setSourceLanguage] = useState("en-US");
   const [targetLanguage, setTargetLanguage] = useState("es-ES");
   const [translationEnabled, setTranslationEnabled] = useState(true);
+  const [activeTab, setActiveTab] = useState("transcription");
   const recognitionRef = useRef(null);
 
   const languages = [
@@ -82,6 +83,8 @@ export default function SpeechToTextPage() {
       setTranslation("");
       recognitionRef.current.start();
       setIsRecognizing(true);
+      // Ensure we're on the transcription tab when recording starts
+      setActiveTab("transcription");
     }
   };
 
@@ -105,6 +108,11 @@ export default function SpeechToTextPage() {
       });
     }
   }, [transcription, targetLanguage, translationEnabled]);
+
+  const clearTranscription = () => {
+    setTranscription("");
+    setTranslation("");
+  };
 
   return (
     <div className="container mx-auto p-4">
@@ -134,75 +142,114 @@ export default function SpeechToTextPage() {
             </div>
           </div>
 
-          <div className="my-6 flex justify-center">
-            <div className="relative flex h-44 w-44 items-center justify-center">
-              <Button
-                onClick={toggleRecognition}
-                className={`absolute inset-0 m-auto flex h-25 w-25 items-center justify-center rounded-full shadow-lg ${
-                  isRecognizing
-                    ? "bg-red-500 hover:bg-red-600"
-                    : "bg-blue-500 hover:bg-blue-600"
-                }`}
-              >
-                {isRecognizing ? (
-                  <StopCircle className="size-8" />
-                ) : (
-                  <Mic className="size-8" />
+          <Tabs
+            value={activeTab}
+            onValueChange={setActiveTab}
+            className="w-full"
+          >
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="transcription">Transcription</TabsTrigger>
+              <TabsTrigger value="translation" disabled={!translationEnabled}>
+                Translation
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="transcription" className="space-y-4">
+              <div className="my-6 flex justify-center">
+                <div className="relative flex h-44 w-44 items-center justify-center">
+                  <Button
+                    onClick={toggleRecognition}
+                    className={`absolute inset-0 m-auto flex h-25 w-25 items-center justify-center rounded-full shadow-lg ${
+                      isRecognizing
+                        ? "bg-red-500 hover:bg-red-600"
+                        : "bg-blue-500 hover:bg-blue-600"
+                    }`}
+                  >
+                    {isRecognizing ? (
+                      <StopCircle className="size-8" />
+                    ) : (
+                      <Mic className="size-8" />
+                    )}
+                  </Button>
+                </div>
+              </div>
+
+              <div className="bg-muted/30 min-h-[200px] rounded-md border p-4">
+                <h3 className="mb-2 text-lg font-medium">
+                  Source Text (
+                  {languages.find((l) => l.code === sourceLanguage)?.name})
+                </h3>
+                <div className="whitespace-pre-wrap">
+                  {transcription || "Your transcription will appear here..."}
+                </div>
+              </div>
+
+              <div className="mt-4 flex justify-between">
+                {transcription && (
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={clearTranscription}
+                  >
+                    Clear chat
+                  </Button>
                 )}
-              </Button>
-            </div>
-          </div>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    localStorage.setItem("soapNoteText", transcription);
+                    if (
+                      window.parent &&
+                      typeof window.parent.setActiveTab === "function"
+                    ) {
+                      window.parent.setActiveTab("notes");
+                    } else {
+                      document.querySelector('[data-value="notes"]')?.click();
+                    }
+                  }}
+                  disabled={!transcription}
+                >
+                  <FileText className="mr-2 h-4 w-4" />
+                  Export Source Text to Notes
+                </Button>
+              </div>
+            </TabsContent>
 
-          <TranscriptionDisplay
-            transcription={transcription}
-            translation={
-              translationEnabled ? translation : "Translation disabled"
-            }
-          />
+            <TabsContent value="translation" className="space-y-4">
+              <div className="bg-muted/30 min-h-[200px] rounded-md border p-4">
+                <h3 className="mb-2 text-lg font-medium">
+                  Translation (
+                  {languages.find((l) => l.code === targetLanguage)?.name})
+                </h3>
+                <div className="whitespace-pre-wrap">
+                  {translationEnabled
+                    ? translation || "Translation will appear here..."
+                    : "Translation is disabled. Enable it using the switch above."}
+                </div>
+              </div>
 
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
-            <Button
-              variant="seondary"
-              onClick={() => {
-                localStorage.setItem("soapNoteText", transcription);
-                // Change to use tab navigation instead of URL navigation
-                if (
-                  window.parent &&
-                  typeof window.parent.setActiveTab === "function"
-                ) {
-                  window.parent.setActiveTab("notes");
-                } else {
-                  // Fallback for when the function isn't available
-                  document.querySelector('[data-value="notes"]')?.click();
-                }
-              }}
-              disabled={!transcription}
-            >
-              <FileText className="mr-2 h-4 w-4" />
-              Export Source Text
-            </Button>
-
-            <Button
-              variant="primary"
-              onClick={() => {
-                localStorage.setItem("soapNoteText", translation);
-                // Change to use tab navigation instead of URL navigation
-                if (
-                  window.parent &&
-                  typeof window.parent.setActiveTab === "function"
-                ) {
-                  window.parent.setActiveTab("notes");
-                } else {
-                  // Fallback for when the function isn't available
-                  document.querySelector('[data-value="notes"]')?.click();
-                }
-              }}
-              disabled={!translation || !translationEnabled}
-            >
-              <FileText className="mr-2 h-4 w-4" />
-              Export Translation
-            </Button>
-          </div>
+              <div className="mt-4 flex justify-center">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    localStorage.setItem("soapNoteText", translation);
+                    if (
+                      window.parent &&
+                      typeof window.parent.setActiveTab === "function"
+                    ) {
+                      window.parent.setActiveTab("notes");
+                    } else {
+                      document.querySelector('[data-value="notes"]')?.click();
+                    }
+                  }}
+                  disabled={!translation || !translationEnabled}
+                >
+                  <FileText className="mr-2 h-4 w-4" />
+                  Export Translation to Notes
+                </Button>
+              </div>
+            </TabsContent>
+          </Tabs>
         </CardContent>
       </Card>
     </div>

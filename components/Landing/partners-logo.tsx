@@ -85,7 +85,7 @@ export default function PartnersLogo() {
   ];
 
   // Extend to 15 partners
-  const allPartners = Array.from({ length: 15}, (_, i) => ({
+  const allPartners = Array.from({ length: 15 }, (_, i) => ({
     id: i + 1,
     name: partners[i % 5].name,
     imagePath: partners[i % 5].imagePath,
@@ -102,29 +102,29 @@ export default function PartnersLogo() {
   );
 
   return (
-    <div className="flex justify-center w-full">
+    <div className="flex w-full justify-center">
       <div className="w-4/5 py-16 md:py-24">
-      <p className="mb-8 text-center text-3xl font-bold text-slate-950">
-        Trusted by Leading Healthcare Institutions across the Globe
-      </p>
-      <div className="overflow-hidden" ref={emblaRef}>
-        <div className="flex">
-        {allPartners.map((partner) => (
-          <div
-          key={partner.id}
-          className="mx-4 flex size-30 items-center justify-center rounded-full p-4"
-          >
-          <Image
-            src={partner.imagePath}
-            alt={partner.name}
-            width={60}
-            height={60}
-            className="object-contain grayscale"
-          />
+        <p className="mb-8 text-center text-3xl font-bold text-slate-950">
+          Trusted by Leading Healthcare Institutions across the Globe
+        </p>
+        <div className="overflow-hidden" ref={emblaRef}>
+          <div className="flex">
+            {allPartners.map((partner) => (
+              <div
+                key={partner.id}
+                className="mx-4 flex size-30 items-center justify-center rounded-full p-4"
+              >
+                <Image
+                  src={partner.imagePath}
+                  alt={partner.name}
+                  width={60}
+                  height={60}
+                  className="object-contain grayscale"
+                />
+              </div>
+            ))}
           </div>
-        ))}
         </div>
-      </div>
       </div>
     </div>
   );

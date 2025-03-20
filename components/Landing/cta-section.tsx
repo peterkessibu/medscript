@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ChevronRight } from "lucide-react";
 
@@ -15,7 +15,7 @@ export default function CTASECTION() {
             improving patient care with MediScript.
           </p>
           <div className="flex items-center transition-all duration-600 hover:scale-110">
-            <Link href={'/dashboard'}>
+            <Link href={"/dashboard"}>
               <Button size="lg" variant="secondary" className="font-medium">
                 Start Free Trial
                 <ChevronRight className="ml-2 h-4 w-4" />
