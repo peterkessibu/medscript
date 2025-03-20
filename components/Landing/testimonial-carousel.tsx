@@ -76,8 +76,26 @@ const testimonials = [
 export default function TestimonialCarousel() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [autoplay, setAutoplay] = useState(true);
-  const visibleCount = 2;
+  const [visibleCount, setVisibleCount] = useState(2);
 
+  // Update visibleCount based on screen size
+  useEffect(() => {
+    const updateVisibleCount = () => {
+      const newVisibleCount = window.innerWidth >= 768 ? 3 : 1;
+      if (newVisibleCount !== visibleCount) {
+        setVisibleCount(newVisibleCount);
+        setActiveIndex((current) =>
+          Math.min(current, testimonials.length - newVisibleCount),
+        );
+      }
+    };
+
+    updateVisibleCount();
+    window.addEventListener("resize", updateVisibleCount);
+    return () => window.removeEventListener("resize", updateVisibleCount);
+  }, [visibleCount]);
+
+  // Auto-scroll
   useEffect(() => {
     if (!autoplay) return;
 
@@ -88,7 +106,7 @@ export default function TestimonialCarousel() {
     }, 5000);
 
     return () => clearInterval(interval);
-  }, [autoplay]);
+  }, [autoplay, visibleCount]);
 
   const handlePrevious = () => {
     setAutoplay(false);
@@ -168,7 +186,9 @@ export default function TestimonialCarousel() {
               key={index}
               variant="ghost"
               size="sm"
-              className={`size-3 rounded-full p-0 ${index === activeIndex ? "bg-primary" : "bg-muted-foreground/30"}`}
+              className={`size-3 rounded-full p-0 ${
+                index === activeIndex ? "bg-primary" : "bg-muted-foreground/30"
+              }`}
               onClick={() => {
                 setAutoplay(false);
                 setActiveIndex(index);

@@ -23,15 +23,15 @@ export default function Features() {
           <div className="space-y-6">
             {/* Feature 0 */}
             <div className="bg-card flex items-start rounded-xl border p-6 shadow-lg">
-              <div className="mr-4 flex flex-col text-lg font-[900] text-cyan-700">
+              <div className="mr-4 flex flex-col text-lg font-[900] text-amber-800">
                 <span>S</span>
                 <span>O</span>
                 <span>A</span>
                 <span>P</span>
               </div>
               <div className="text-left">
-                <h3 className="mb-2 text-xl font-bold">SOAP Transcription</h3>
-                <p className="text-muted-foreground">
+                <h3 className="mb-2 text-lg font-bold">SOAP Transcription</h3>
+                <p className="text-muted-foreground text-xs md:text-sm">
                   Streamline your documentation with our S-O-A-P format that
                   automatically organizes patient notes into Subjective
                   observations, Objective findings, Assessment details, and
@@ -45,10 +45,10 @@ export default function Features() {
                 <Languages className="size-8 text-cyan-700" />
               </div>
               <div className="text-left">
-                <h3 className="mb-2 text-xl font-bold">
+                <h3 className="mb-2 text-lg font-bold">
                   Real-time Transcription and Translation
                 </h3>
-                <p className="text-muted-foreground">
+                <p className="text-muted-foreground text-xs md:text-sm">
                   Capture every detail of patient interactions as they happen.
                 </p>
               </div>
@@ -60,10 +60,10 @@ export default function Features() {
                 <BrainCog className="size-8 text-green-700" />
               </div>
               <div className="text-left">
-                <h3 className="mb-2 text-xl font-bold">
+                <h3 className="mb-2 text-lg font-bold">
                   Intelligent Summarization
                 </h3>
-                <p className="text-muted-foreground">
+                <p className="text-muted-foreground text-xs md:text-sm">
                   AI-powered summaries that highlight key medical information.
                 </p>
               </div>
@@ -75,8 +75,8 @@ export default function Features() {
                 <Shield className="size-8 text-fuchsia-700" />
               </div>
               <div className="text-left">
-                <h3 className="mb-2 text-xl font-bold">Secure & Compliant</h3>
-                <p className="text-muted-foreground">
+                <h3 className="mb-2 text-lg font-bold">Secure & Compliant</h3>
+                <p className="text-muted-foreground text-xs md:text-sm">
                   HIPAA-compliant platform designed for healthcare privacy
                 </p>
               </div>
