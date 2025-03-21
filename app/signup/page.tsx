@@ -18,32 +18,16 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import Header from "@/components/header";
+import Footer from "@/components/footer";
 
 export default function SignUpPage() {
   return (
     <div className="flex min-h-screen flex-col">
+      <Header />
       <div className="flex flex-1 items-center justify-center p-4">
-        <Card className="w-full max-w-md">
+        <Card className="mb-6 w-full max-w-md overflow-auto">
           <CardHeader className="text-center">
-            <Link href="/" className="mb-4 inline-flex items-center gap-2">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="text-primary"
-              >
-                <path d="M8 2h8"></path>
-                <path d="M12 14v7"></path>
-                <path d="M12 14a2 2 0 0 0 2-2V6H10v6a2 2 0 0 0 2 2Z"></path>
-              </svg>
-              <span className="text-xl font-bold">MediScript</span>
-            </Link>
             <CardTitle className="text-2xl font-bold tracking-tight">
               Create your account
             </CardTitle>
@@ -106,19 +90,21 @@ export default function SignUpPage() {
               <Checkbox id="terms" />
               <Label htmlFor="terms" className="text-sm font-normal">
                 I agree to the{" "}
-                <Link href="#" className="text-primary hover:underline">
+                <Link href="#" className="text-blue-500 hover:underline">
                   Terms of Service
                 </Link>{" "}
                 and{" "}
-                <Link href="#" className="text-primary hover:underline">
+                <Link href="#" className="text-blue-500 hover:underline">
                   Privacy Policy
                 </Link>
               </Label>
             </div>
 
-            <Button className="w-full">Create Account</Button>
+            <Link href="/dashboard">
+              <Button className="w-full">Create Account</Button>
+            </Link>
 
-            <div className="relative">
+            <div className="relative mt-4">
               <div className="absolute inset-0 flex items-center">
                 <span className="w-full border-t" />
               </div>
@@ -137,13 +123,17 @@ export default function SignUpPage() {
           <CardFooter>
             <p className="text-muted-foreground w-full text-center text-sm">
               Already have an account?{" "}
-              <Link href="/login" className="text-primary hover:underline">
+              <Link
+                href="/login"
+                className="text-primary text-bold hover:underline"
+              >
                 Log in
               </Link>
             </p>
           </CardFooter>
         </Card>
       </div>
+      <Footer />
     </div>
   );
 }

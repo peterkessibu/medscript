@@ -5,7 +5,7 @@ export function QuickStats() {
   return (
     <div className="grid gap-4 md:grid-cols-3">
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <CardHeader className="flex flex-row items-center justify-between space-y-0">
           <CardTitle className="text-sm font-medium">
             Total Recordings
           </CardTitle>
@@ -17,7 +17,7 @@ export function QuickStats() {
         </CardContent>
       </Card>
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <CardHeader className="flex flex-row items-center justify-between space-y-0">
           <CardTitle className="text-sm font-medium">Recent Patients</CardTitle>
           <Users className="text-muted-foreground h-4 w-4" />
         </CardHeader>
@@ -27,7 +27,7 @@ export function QuickStats() {
         </CardContent>
       </Card>
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <CardHeader className="flex flex-row items-center justify-between space-y-0">
           <CardTitle className="text-sm font-medium">Hours Saved</CardTitle>
           <Clock className="text-muted-foreground h-4 w-4" />
         </CardHeader>

@@ -20,6 +20,7 @@ import {
   ClipboardCopy,
 } from "lucide-react";
 import axios from "axios";
+import { Toaster, toast } from "sonner";
 
 export default function NotesPage() {
   const [transcriptionText, setTranscriptionText] = useState("");
@@ -66,6 +67,9 @@ export default function NotesPage() {
     if (importedText) {
       setTranscriptionText(importedText);
       localStorage.removeItem("soapNoteText");
+      toast("Transcription text saved", {
+        description: "You can now process it.",
+      });
     }
   }, []);
 
@@ -149,35 +153,45 @@ export default function NotesPage() {
 
   const handleProcessClick = () => {
     setShouldProcess(true);
+    setProcessedNote({
+      subjective: "",
+      objective: "",
+      assessment: "",
+      plan: "",
+    });
+    toast.success("Processing your transcription...", {
+      description: "This may take a moment.",
+    });
   };
 
   const handleCopyToClipboard = () => {
     const formattedNote = `SOAP NOTE\n\nSUBJECTIVE:\n${processedNote.subjective}\n\nOBJECTIVE:\n${processedNote.objective}\n\nASSESSMENT:\n${processedNote.assessment}\n\nPLAN:\n${processedNote.plan}`;
     navigator.clipboard.writeText(formattedNote);
+    toast.success("SOAP note copied to clipboard", {
+      description: "You can paste it into your EMR or notes application.",
+    });
   };
 
   const resetForm = () => {
-    if (confirm("Are you sure you want to reset all content?")) {
-      setTranscriptionText("");
-      setProcessedNote({
-        subjective: "",
-        objective: "",
-        assessment: "",
-        plan: "",
-      });
-      setProcessingError("");
-    }
+    setTranscriptionText("");
+    setProcessedNote({
+      subjective: "",
+      objective: "",
+      assessment: "",
+      plan: "",
+    });
+    setProcessingError("");
+    toast.success("Form reset successfully", {
+      description: "You can start a new transcription.",
+    });
   };
 
   return (
     <div className="mx-auto max-w-7xl items-center justify-center px-4 py-6">
       <header className="mb-6 text-center">
         <h1 className="text-3xl font-bold">Clinical Notes</h1>
-        <p className="text-muted-foreground mt-1">
-          Convert transcribed conversations into structured SOAP notes
-        </p>
       </header>
-
+      <Toaster position="bottom-right" richColors />
       <div className="grid w-full justify-center gap-6 md:grid-cols-2">
         {/* Input Section */}
         <Card>
@@ -408,6 +422,11 @@ export default function NotesPage() {
                 !processedNote.objective &&
                 !processedNote.assessment &&
                 !processedNote.plan
+              }
+              onClick={() =>
+                toast.success("Note saved successfully", {
+                  description: "Your SOAP note has been saved.",
+                })
               }
             >
               <Save className="mr-2 h-4 w-4" />

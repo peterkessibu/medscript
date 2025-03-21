@@ -1,7 +1,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Calendar, Clock } from "lucide-react";
+import { Calendar } from "lucide-react";
 
 type Appointment = {
   id: string;
@@ -78,7 +78,6 @@ export function AppointmentsCalendar() {
                 {appointment.patientName}
               </p>
               <div className="text-muted-foreground flex items-center gap-1 text-xs">
-                <Clock className="h-3 w-3" />
                 <span>{appointment.time}</span>
                 <span>•</span>
                 <span>{appointment.duration}</span>
