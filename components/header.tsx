@@ -36,7 +36,7 @@ export default function Header() {
 
           {/* Desktop Navigation */}
           <nav className="hidden items-center gap-6 md:flex">
-            <Link href="/" className="hover:text-primary text-sm font-medium">
+            <Link href="#" className="hover:text-primary text-sm font-medium">
               Home
             </Link>
             <Link

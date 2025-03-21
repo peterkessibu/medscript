@@ -62,14 +62,14 @@ export function DashboardPage() {
                           <Search className="text-muted-foreground absolute top-2.5 left-2.5 h-4 w-4" />
                           <Input
                             type="search"
-                            placeholder="Search recordings, patients..."
+                            placeholder="Search patients"
                             className="bg-background w-full pl-8 md:w-[300px]"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                           />
                         </div>
                       </form>
-                      <div className="ml-auto flex items-center gap-2">
+                      <div className="ml-auto flex items-center gap-1">
                         <Button
                           variant="outline"
                           size="sm"

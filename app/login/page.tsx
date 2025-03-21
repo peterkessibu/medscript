@@ -11,32 +11,16 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import Header from "@/components/header";
+import Footer from "@/components/footer";
 
 export default function LoginPage() {
   return (
     <div className="flex min-h-screen flex-col">
-      <div className="flex flex-1 items-center justify-center p-4">
-        <Card className="w-full max-w-md">
+      <Header />
+      <div className="mb-6 flex flex-1 items-center justify-center p-4">
+        <Card className="w-full max-w-md justify-center">
           <CardHeader className="text-center">
-            <Link href="/" className="mb-4 inline-flex items-center gap-2">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="text-primary"
-              >
-                <path d="M8 2h8"></path>
-                <path d="M12 14v7"></path>
-                <path d="M12 14a2 2 0 0 0 2-2V6H10v6a2 2 0 0 0 2 2Z"></path>
-              </svg>
-              <span className="text-xl font-bold">MediScript</span>
-            </Link>
             <CardTitle className="text-2xl font-bold tracking-tight">
               Welcome back
             </CardTitle>
@@ -71,13 +55,17 @@ export default function LoginPage() {
               </Label>
             </div>
 
-            <Button className="w-full">Log in</Button>
+            <Link href="/dashboard">
+              <Button className="w-full">Log in</Button>
+            </Link>
 
-            <div className="relative">
+            {/* Divider */}
+
+            <div className="relative mt-4">
               <div className="absolute inset-0 flex items-center">
                 <span className="w-full border-t" />
               </div>
-              <div className="relative flex justify-center text-xs uppercase">
+              <div className="relative flex justify-center text-xs">
                 <span className="bg-background text-muted-foreground px-2">
                   Or continue with
                 </span>
@@ -92,13 +80,17 @@ export default function LoginPage() {
           <CardFooter>
             <p className="text-muted-foreground w-full text-center text-sm">
               Don&apos;t have an account?{" "}
-              <Link href="/signup" className="text-primary hover:underline">
+              <Link
+                href="/signup"
+                className="text-primary font-bold hover:underline"
+              >
                 Sign up
               </Link>
             </p>
           </CardFooter>
         </Card>
       </div>
+      <Footer />
     </div>
   );
 }
