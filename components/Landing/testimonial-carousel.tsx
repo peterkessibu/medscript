@@ -82,10 +82,10 @@ export default function TestimonialCarousel() {
   return (
     <div className="relative mx-auto max-w-4xl px-4 py-8">
       <div className="mb-8 text-center">
-        <h2 className="text-lg font-bold tracking-tight sm:text-4xl">
+        <h2 className="text-3xl font-bold tracking-tight">
           What Our Clients Say
         </h2>
-        <p className="text-muted-foreground mt-4 text-2xl">
+        <p className="text-muted-foreground mt-4 text-xl">
           Hear from healthcare professionals who have transformed their
           documentation process with MediScript.
         </p>

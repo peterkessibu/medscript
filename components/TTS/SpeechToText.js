@@ -12,6 +12,7 @@ import {
   Share2,
   AudioWaveform,
   RefreshCcw,
+  Loader2,
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Toaster, toast } from "sonner";
@@ -21,6 +22,7 @@ export default function SpeechToTextPage() {
   const [transcription, setTranscription] = useState("");
   const [sourceLanguage, setSourceLanguage] = useState("en-US");
   const recognitionRef = useRef(null);
+  const [isExporting, setIsExporting] = useState(false);
 
   // Audio recording state
   const [isRecording, setIsRecording] = useState(false);
@@ -59,17 +61,27 @@ export default function SpeechToTextPage() {
     recognition.interimResults = true;
 
     recognition.onresult = (event) => {
+      let finalTranscript = "";
       let interimTranscript = "";
+
       for (let i = event.resultIndex; i < event.results.length; i++) {
         const transcript = event.results[i][0].transcript;
         if (event.results[i].isFinal) {
-          const finalTranscript = transcript;
-          setTranscription((prev) => prev + finalTranscript + " ");
+          finalTranscript += transcript + " ";
         } else {
           interimTranscript += transcript;
         }
       }
-      setTranscription((prev) => prev + interimTranscript);
+      if (finalTranscript) {
+        setTranscription((prev) => prev + finalTranscript);
+      } else {
+        // Otherwise replace the last interim part with the new interim
+        setTranscription((prev) => {
+          // Remove any previous interim results first
+          const cleanPrev = prev.replace(/\s+$/, ""); // Remove trailing spaces
+          return cleanPrev + " " + interimTranscript;
+        });
+      }
     };
 
     recognition.onerror = (event) => {
@@ -87,6 +99,61 @@ export default function SpeechToTextPage() {
     };
   }, [sourceLanguage]);
 
+  const exportToNotes = async () => {
+    console.log("notes");
+    if (!transcription.trim()) return;
+
+    try {
+      setIsExporting(true);
+      toast.info("Processing transcription...");
+
+      // Send transcription to the summary API for processing
+      const response = await fetch("/api/summary", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: transcription }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Server responded with status: ${response.status}`);
+      }
+
+      const { processedText } = await response.json();
+
+      // Store the cleaned and processed transcription
+      localStorage.setItem("soapNoteText", processedText);
+
+      // Navigate to notes tab
+      if (window.parent && typeof window.parent.setActiveTab === "function") {
+        window.parent.setActiveTab("notes");
+      } else {
+        document.querySelector('[data-value="notes"]')?.click();
+      }
+
+      toast.success("Transcription processed and exported", {
+        description: "Your cleaned transcription is ready for SOAP formatting.",
+      });
+    } catch (error) {
+      console.error("Error processing transcription:", error);
+
+      // Fallback to original transcription
+      localStorage.setItem("soapNoteText", transcription);
+
+      toast.error("Could not process transcription", {
+        description:
+          "Using original text instead. Check your API key configuration.",
+      });
+
+      // Still navigate to notes
+      if (window.parent && typeof window.parent.setActiveTab === "function") {
+        window.parent.setActiveTab("notes");
+      } else {
+        document.querySelector('[data-value="notes"]')?.click();
+      }
+    } finally {
+      setIsExporting(false);
+    }
+  };
   // Combined function to handle both recording and recognition
   const toggleRecordingAndRecognition = async () => {
     if (isRecording) {
@@ -204,7 +271,7 @@ export default function SpeechToTextPage() {
     if (audioBlob) {
       const a = document.createElement("a");
       a.href = audioUrl;
-      a.download = `recording-${new Date().toISOString()}.wav`;
+      a.download = `mediscript-recording-${new Date().toISOString()}.wav`;
       a.click();
       toast("Recording downloaded successfully!", {
         description: "Your audio recording is ready.",
@@ -221,7 +288,7 @@ export default function SpeechToTextPage() {
       try {
         const file = new File(
           [audioBlob],
-          `recording-${new Date().toISOString()}.wav`,
+          `mediscript-recording-${new Date().toISOString()}.wav`,
           {
             type: "audio/wav",
           },
@@ -396,23 +463,20 @@ export default function SpeechToTextPage() {
 
                 <Button
                   variant="primary"
-                  onClick={() => {
-                    localStorage.setItem("soapNoteText", transcription);
-                    if (
-                      window.parent &&
-                      typeof window.parent.setActiveTab === "function"
-                    ) {
-                      window.parent.setActiveTab("notes");
-                    } else {
-                      document.querySelector('[data-value="notes"]')?.click();
-                    }
-                    toast.success("Transcription exported to notes", {
-                      description: "You can now edit your SOAP note.",
-                    });
-                  }}
+                  onClick={exportToNotes}
+                  disabled={!transcription || isExporting}
                 >
-                  <FileText className="mr-2 h-4 w-4" />
-                  Export to Notes
+                  {isExporting ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Processing...
+                    </>
+                  ) : (
+                    <>
+                      <FileText className="mr-2 h-4 w-4" />
+                      Export to Notes
+                    </>
+                  )}
                 </Button>
               </div>
             )}
