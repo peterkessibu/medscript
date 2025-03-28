@@ -20,7 +20,7 @@ import {
   Save,
   RefreshCcw,
   ClipboardCopy,
-  Globe,
+  Languages,
 } from "lucide-react";
 import axios from "axios";
 import { Toaster, toast } from "sonner";
@@ -53,7 +53,7 @@ export default function NotesPage() {
 
   // Add these additional states to your component:
   const [soapTranslationEnabled, setSoapTranslationEnabled] = useState(false);
-  const [soapTargetLanguage, setSoapTargetLanguage] = useState("es-ES");
+  const [soapTargetLanguage, setSoapTargetLanguage] = useState("en-US");
   const [translatedSoap, setTranslatedSoap] = useState({
     subjective: "",
     objective: "",
@@ -64,6 +64,7 @@ export default function NotesPage() {
   const [soapDisplayMode, setSoapDisplayMode] = useState("original");
 
   const languages = [
+    { code: "en-US", name: "English" },
     { code: "es-ES", name: "Spanish" },
     { code: "fr-FR", name: "French" },
     { code: "de-DE", name: "German" },
@@ -380,7 +381,7 @@ export default function NotesPage() {
                     htmlFor="translation-toggle"
                     className="flex items-center text-sm"
                   >
-                    <Globe className="mr-2 h-4 w-4" />
+                    <Languages className="size-4 text-cyan-700" />
                     Translation
                   </Label>
                 </div>
@@ -502,7 +503,7 @@ export default function NotesPage() {
                     htmlFor="soap-translation-toggle"
                     className="flex items-center text-sm"
                   >
-                    <Globe className="mr-2 h-4 w-4" />
+                    <Languages className="size-4 text-cyan-700" />
                     Translate SOAP Note
                   </Label>
                 </div>
