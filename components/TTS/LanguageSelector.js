@@ -1,4 +1,3 @@
-// components/LanguageSelector.js
 import {
   Select,
   SelectContent,
