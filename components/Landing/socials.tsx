@@ -1,6 +1,5 @@
 import React from "react";
 import Image from "next/image";
-import TestimonialCarousel from "@/components/Landing/testimonial-carousel";
 
 export default function Social() {
   return (
@@ -33,7 +32,7 @@ export default function Social() {
                 <div className="grid w-full max-w-5xl grid-cols-3 gap-4 px-4">
                   <div className="rounded-xl p-6 text-center shadow-md backdrop-blur-sm">
                     <p className="mb-2 text-4xl font-bold text-white">5,000+</p>
-                    <p className="text-lg text-white">
+                    <p className="text-center text-lg text-white">
                       Healthcare Professionals using MediScript
                     </p>
                   </div>
@@ -53,7 +52,7 @@ export default function Social() {
               </div>
             </div>
             <div className="m-4 grid grid-cols-3 gap-4 md:hidden">
-              <div className="bg-background rounded-xl p-2 text-left shadow-sm">
+              <div className="bg-background rounded-xl p-2 text-center shadow-sm">
                 <p className="mb-2 text-base font-bold">5,000+</p>
                 <p className="text-xs">
                   Healthcare Professionals using MediScript
@@ -69,8 +68,6 @@ export default function Social() {
               </div>
             </div>
           </div>
-          {/* Testimonials */}
-          <TestimonialCarousel />
         </div>
       </div>
     </div>

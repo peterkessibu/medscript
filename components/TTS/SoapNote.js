@@ -68,10 +68,6 @@ export default function NotesPage() {
     { code: "es-ES", name: "Spanish" },
     { code: "fr-FR", name: "French" },
     { code: "de-DE", name: "German" },
-    { code: "zh-CN", name: "Chinese" },
-    { code: "ar-SA", name: "Arabic" },
-    { code: "ru-RU", name: "Russian" },
-    { code: "pt-BR", name: "Portuguese" },
   ];
 
   // Convert plain transcription text to a dialog history format

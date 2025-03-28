@@ -271,7 +271,10 @@ export default function SpeechToTextPage() {
     if (currentAudioRef) {
       // Multiple events to catch duration
       const updateDuration = () => {
-        if (isFinite(currentAudioRef.duration) && currentAudioRef.duration > 0) {
+        if (
+          isFinite(currentAudioRef.duration) &&
+          currentAudioRef.duration > 0
+        ) {
           setDuration(currentAudioRef.duration);
         }
       };
@@ -314,11 +317,14 @@ export default function SpeechToTextPage() {
 
   return (
     <div className="container mx-auto p-4">
+      <header className="mb-6 text-center">
+        <h1 className="text-3xl font-bold">Recording Session</h1>
+      </header>
       <Toaster richColors position="bottom-right" />
       <Card>
-        <CardHeader className="flex md:flex-row flex-col items-center justify-between pb-2">
-          <CardTitle>Speech-to-Text</CardTitle>
-          <div className="md:w-1/2 w-full">
+        <CardHeader className="flex flex-col items-center justify-center space-y-4">
+          <CardTitle>Translation Settings</CardTitle>
+          <div className="w-full md:w-1/2">
             <LanguageSelector
               sourceLanguage={sourceLanguage}
               setSourceLanguage={setSourceLanguage}
@@ -336,15 +342,16 @@ export default function SpeechToTextPage() {
               >
                 <Button
                   onClick={toggleRecordingAndRecognition}
-                  className={`absolute inset-0 m-auto flex h-20 w-20 items-center justify-center rounded-full shadow-lg ${isRecording
+                  className={`absolute inset-0 m-auto flex h-32 w-32 items-center justify-center rounded-full shadow-lg ${
+                    isRecording
                       ? "bg-red-500 hover:bg-red-600"
                       : "bg-blue-500 hover:bg-blue-600"
-                    }`}
+                  }`}
                 >
                   {isRecording ? (
-                    <StopCircle className="size-8" />
+                    <StopCircle className="size-12" />
                   ) : (
-                    <Mic className="size-8" />
+                    <Mic className="size-12" />
                   )}
                 </Button>
               </div>
@@ -359,21 +366,22 @@ export default function SpeechToTextPage() {
                     {formatTime(recordingDuration)}
                   </span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                <div className="bg-muted h-2 w-full overflow-hidden rounded-full">
                   <div className="h-full animate-pulse bg-red-500"></div>
                 </div>
               </div>
             )}
 
             {/* Instructions */}
-            <div className="text-muted-foreground my-4 text-center text-sm max-w-md">
+            <div className="text-muted-foreground my-4 max-w-md text-center text-sm">
               {isRecording ? (
                 <p className="animate-pulse">
                   Recording in progress... Click the stop button when finished.
                 </p>
               ) : (
                 <p>
-                  Click the microphone button to start recording audio and transcription.
+                  Click the microphone button to start recording audio and
+                  transcription.
                 </p>
               )}
             </div>
@@ -381,10 +389,7 @@ export default function SpeechToTextPage() {
             {/* Export and Reset Buttons - only visible when not recording */}
             {!isRecording && transcription && (
               <div className="flex gap-3">
-                <Button
-                  variant="outline"
-                  onClick={clearTranscription}
-                >
+                <Button variant="outline" onClick={clearTranscription}>
                   <RefreshCcw className="mr-2 h-4 w-4" />
                   Reset
                 </Button>
@@ -399,12 +404,10 @@ export default function SpeechToTextPage() {
                     ) {
                       window.parent.setActiveTab("notes");
                     } else {
-                      document
-                        .querySelector('[data-value="notes"]')
-                        ?.click();
+                      document.querySelector('[data-value="notes"]')?.click();
                     }
                     toast.success("Transcription exported to notes", {
-                      description: "You can now edit your SOAP note."
+                      description: "You can now edit your SOAP note.",
                     });
                   }}
                 >
@@ -416,18 +419,14 @@ export default function SpeechToTextPage() {
 
             {/* Audio controls - only visible when recording is stopped and audio exists */}
             {audioUrl && !isRecording && (
-              <div className="mt-4 w-full max-w-md rounded-md border bg-card p-4">
+              <div className="bg-card mt-4 w-full max-w-md rounded-md border p-4">
                 <h3 className="mb-3 flex items-center text-base font-medium">
                   <AudioWaveform className="mr-2 h-4 w-4" />
                   Audio Recording
                 </h3>
 
                 <div className="space-y-3">
-                  <audio
-                    ref={audioRef}
-                    src={audioUrl}
-                    className="hidden"
-                  />
+                  <audio ref={audioRef} src={audioUrl} className="hidden" />
 
                   <div className="flex items-center space-x-3">
                     <Button
@@ -446,9 +445,7 @@ export default function SpeechToTextPage() {
                     <div className="flex-1 space-y-1">
                       <Progress
                         value={
-                          duration > 0
-                            ? (currentTime / duration) * 100
-                            : 100
+                          duration > 0 ? (currentTime / duration) * 100 : 100
                         }
                         className="h-1.5"
                       />

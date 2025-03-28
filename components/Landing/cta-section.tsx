@@ -4,8 +4,8 @@ import { ChevronRight } from "lucide-react";
 
 export default function CTASECTION() {
   return (
-    <div className="text-primary-foreground bg-slate-700 py-16 md:py-24">
-      <div className="container px-4 md:px-6">
+    <div className="text-primary-foreground bg-slate-900 py-16 md:py-24">
+      <div className="px-4 md:px-6">
         <div className="flex flex-col items-center space-y-4 text-center">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
             Ready to Transform Your Practice?

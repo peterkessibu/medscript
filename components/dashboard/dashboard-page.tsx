@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Clock, Search, Settings } from "lucide-react";
+import { Search, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 // Extend the Window interface
@@ -28,7 +28,7 @@ import SpeechToTextPage from "@/components/TTS/SpeechToText";
 
 export function DashboardPage() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeTab, setActiveTab] = useState("dashboard");
+  const [activeTab, setActiveTab] = useState("text-to-speech");
 
   useEffect(() => {
     window.setActiveTab = setActiveTab;
@@ -70,15 +70,6 @@ export function DashboardPage() {
                         </div>
                       </form>
                       <div className="ml-auto flex items-center gap-1">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="gap-1"
-                          title="History"
-                        >
-                          <Clock className="h-4 w-4" />
-                          <span className="hidden md:inline">History</span>
-                        </Button>
                         <Button
                           variant="outline"
                           size="sm"

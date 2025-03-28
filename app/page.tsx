@@ -6,6 +6,7 @@ import Features from "@/components/Landing/features";
 import Social from "@/components/Landing/socials";
 import Tags from "@/components/Landing/tags";
 import PartnersLogo from "@/components/Landing/partners-logo";
+import TestimonialCarousel from "@/components/Landing/testimonial-carousel";
 import Loading from "@/components/loading";
 
 export default function LandingPage() {
@@ -28,6 +29,7 @@ export default function LandingPage() {
         <Social />
         {/* Partners */}
         <PartnersLogo />
+        <TestimonialCarousel />
         {/* CTA Section */}
         <CTASection />
       </main>
