@@ -409,10 +409,11 @@ export default function SpeechToTextPage() {
               >
                 <Button
                   onClick={toggleRecordingAndRecognition}
-                  className={`absolute inset-0 m-auto flex h-32 w-32 items-center justify-center rounded-full shadow-lg ${isRecording
+                  className={`absolute inset-0 m-auto flex h-32 w-32 items-center justify-center rounded-full shadow-lg ${
+                    isRecording
                       ? "bg-red-500 hover:bg-red-600"
                       : "bg-blue-500 hover:bg-blue-600"
-                    }`}
+                  }`}
                 >
                   {isRecording ? (
                     <StopCircle className="size-12" />
