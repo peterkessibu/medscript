@@ -32,6 +32,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import PdfExporter from "./PdfExporter";
 
 export default function NotesPage() {
   const [transcriptionText, setTranscriptionText] = useState("");
@@ -59,6 +60,19 @@ export default function NotesPage() {
   });
   const [isSoapTranslating, setIsSoapTranslating] = useState(false);
   const [soapDisplayMode, setSoapDisplayMode] = useState("original");
+
+  //Pdf export function
+  const { exportToPdf } = PdfExporter({
+    soapNote: processedNote,
+    translatedSoap,
+    inTranslatedMode:
+      soapTranslationEnabled && soapDisplayMode === "translated",
+    isDisabled:
+      !processedNote.subjective &&
+      !processedNote.objective &&
+      !processedNote.assessment &&
+      !processedNote.plan,
+  });
 
   const languages = [
     { code: "en-US", name: "English" },
@@ -586,6 +600,7 @@ export default function NotesPage() {
                           </div>
                         ))}
                       </div>
+
                     )}
                   </motion.div>
                 </TabsContent>
@@ -614,6 +629,42 @@ export default function NotesPage() {
           </Card>
         </motion.div>
       </motion.div>
+                    </div>
+                  )}
+                </div>
+              </TabsContent>
+            </Tabs>
+          </CardContent>
+          <CardFooter className="flex justify-end space-x-2">
+            <Button
+              variant="outline"
+              onClick={handleCopyToClipboard}
+              disabled={
+                !processedNote.subjective &&
+                !processedNote.objective &&
+                !processedNote.assessment &&
+                !processedNote.plan
+              }
+            >
+              <ClipboardCopy className="mr-2 h-4 w-4" />
+              Copy to Clipboard
+            </Button>
+            <Button
+              disabled={
+                !processedNote.subjective &&
+                !processedNote.objective &&
+                !processedNote.assessment &&
+                !processedNote.plan
+              }
+              onClick={exportToPdf}
+            >
+              <Save className="mr-2 h-4 w-4" />
+              Save Note as pdf
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+>>>>>>> master
     </div>
   );
 }

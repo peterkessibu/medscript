@@ -423,6 +423,7 @@ export default function SpeechToTextPage() {
                   transition={{ duration: 0.5, delay: 0.2 }}
                   className="w-full md:w-2/3"
                 >
+
                   <LanguageSelector
                     sourceLanguage={sourceLanguage}
                     setSourceLanguage={setSourceLanguage}
@@ -436,6 +437,56 @@ export default function SpeechToTextPage() {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   className="flex justify-center"
+                  {isRecording ? (
+                    <StopCircle className="size-12" />
+                  ) : (
+                    <Mic className="size-12" />
+                  )}
+                </Button>
+              </div>
+            </div>
+
+            {/* Recording status */}
+            {isRecording && (
+              <div className="w-full max-w-md">
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="text-sm font-medium">Recording</span>
+                  <span className="font-mono text-sm">
+                    {formatTime(recordingDuration)}
+                  </span>
+                </div>
+                <div className="bg-muted h-2 w-full overflow-hidden rounded-full">
+                  <div className="h-full animate-pulse bg-red-500"></div>
+                </div>
+              </div>
+            )}
+
+            {/* Instructions */}
+            <div className="text-muted-foreground my-4 max-w-md text-center text-sm">
+              {isRecording ? (
+                <p className="animate-pulse">
+                  Recording in progress... Click the stop button when finished.
+                </p>
+              ) : (
+                <p>
+                  Click the microphone button to start recording audio and
+                  transcription.
+                </p>
+              )}
+            </div>
+
+            {/* Export and Reset Buttons - only visible when not recording */}
+            {!isRecording && transcription && (
+              <div className="flex w-full max-w-md flex-wrap justify-center gap-3">
+                <Button variant="outline" onClick={clearTranscription}>
+                  <RefreshCcw className="mr-2 h-4 w-4" />
+                  Reset
+                </Button>
+
+                <Button
+                  variant="primary"
+                  onClick={exportToNotes}
+                  disabled={!transcription || isExporting}
                 >
                   <div
                     className={`relative flex h-32 w-32 items-center justify-center ${isRecording ? "animate-pulse" : ""}`}
