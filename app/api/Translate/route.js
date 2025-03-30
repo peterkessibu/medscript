@@ -16,35 +16,14 @@ const generationConfig = {
   responseMimeType: "text/plain",
 };
 
-// Add OPTIONS handler for CORS preflight requests
-export async function OPTIONS() {
-  return new NextResponse(null, {
-    status: 200,
-    headers: {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
-      "Access-Control-Allow-Headers":
-        "Content-Type, Authorization, X-Requested-With",
-      "Access-Control-Max-Age": "86400",
-    },
-  });
-}
-
 export async function POST(request) {
-  // Set CORS headers for the actual request too
-  const headers = {
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization",
-  };
-
   try {
     // Check if GEMINI_API_KEY_TRANSLATE is available
     if (!apiKey) {
       console.error("Missing GEMINI_API_KEY_TRANSLATE environment variable");
       return NextResponse.json(
         { error: "API key configuration error" },
-        { status: 500, headers },
+        { status: 500 },
       );
     }
 
@@ -55,7 +34,7 @@ export async function POST(request) {
     if (!text || !targetLanguage) {
       return NextResponse.json(
         { error: "Text and target language are required" },
-        { status: 400, headers },
+        { status: 400 },
       );
     }
 
@@ -97,12 +76,12 @@ export async function POST(request) {
     const translatedText = result.response.text();
 
     // Return the translated text
-    return NextResponse.json({ translatedText }, { headers });
+    return NextResponse.json({ translatedText });
   } catch (error) {
     console.error("Translation error:", error);
     return NextResponse.json(
       { error: "Failed to translate text", details: error.message },
-      { status: 500, headers },
+      { status: 500 },
     );
   }
 }

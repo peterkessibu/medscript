@@ -43,7 +43,7 @@ export default function NotesPage() {
     assessment: "",
     plan: "",
   });
-  const [processingError, setProcessingError] = useState("");
+  const [, setProcessingError] = useState("");
 
   // Translation states
   const [translationEnabled, setTranslationEnabled] = useState(false);
@@ -576,12 +576,6 @@ export default function NotesPage() {
             </div>
           </CardHeader>
           <CardContent>
-            {processingError && (
-              <div className="mb-4 rounded border border-red-200 bg-red-50 p-4 text-red-600">
-                {processingError}
-              </div>
-            )}
-
             <Tabs defaultValue="edit" className="w-full">
               <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="preview">Preview</TabsTrigger>
