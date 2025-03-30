@@ -1,5 +1,6 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
+import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import LanguageSelector from "./LanguageSelector";
@@ -13,6 +14,7 @@ import {
   AudioWaveform,
   RefreshCcw,
   Loader2,
+  ArrowRight,
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Toaster, toast } from "sonner";
@@ -23,8 +25,6 @@ export default function SpeechToTextPage() {
   const [sourceLanguage, setSourceLanguage] = useState("en-US");
   const recognitionRef = useRef(null);
   const [isExporting, setIsExporting] = useState(false);
-
-  // Audio recording state
   const [isRecording, setIsRecording] = useState(false);
   const [audioBlob, setAudioBlob] = useState(null);
   const [audioUrl, setAudioUrl] = useState(null);
@@ -75,10 +75,8 @@ export default function SpeechToTextPage() {
       if (finalTranscript) {
         setTranscription((prev) => prev + finalTranscript);
       } else {
-        // Otherwise replace the last interim part with the new interim
         setTranscription((prev) => {
-          // Remove any previous interim results first
-          const cleanPrev = prev.replace(/\s+$/, ""); // Remove trailing spaces
+          const cleanPrev = prev.replace(/\s+$/, "");
           return cleanPrev + " " + interimTranscript;
         });
       }
@@ -100,14 +98,12 @@ export default function SpeechToTextPage() {
   }, [sourceLanguage]);
 
   const exportToNotes = async () => {
-    console.log("notes");
     if (!transcription.trim()) return;
 
     try {
       setIsExporting(true);
       toast.info("Processing transcription...");
 
-      // Send transcription to the summary API for processing
       const response = await fetch("/api/summary", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -119,11 +115,8 @@ export default function SpeechToTextPage() {
       }
 
       const { processedText } = await response.json();
-
-      // Store the cleaned and processed transcription
       localStorage.setItem("soapNoteText", processedText);
 
-      // Navigate to notes tab
       if (window.parent && typeof window.parent.setActiveTab === "function") {
         window.parent.setActiveTab("notes");
       } else {
@@ -135,16 +128,11 @@ export default function SpeechToTextPage() {
       });
     } catch (error) {
       console.error("Error processing transcription:", error);
-
-      // Fallback to original transcription
       localStorage.setItem("soapNoteText", transcription);
-
       toast.error("Could not process transcription", {
         description:
           "Using original text instead. Check your API key configuration.",
       });
-
-      // Still navigate to notes
       if (window.parent && typeof window.parent.setActiveTab === "function") {
         window.parent.setActiveTab("notes");
       } else {
@@ -154,16 +142,14 @@ export default function SpeechToTextPage() {
       setIsExporting(false);
     }
   };
-  // Combined function to handle both recording and recognition
+
   const toggleRecordingAndRecognition = async () => {
     if (isRecording) {
-      // Stop both recording and recognition
       stopRecording();
       toast.success("Recording stopped.", {
         description: "Your audio recording has been saved.",
       });
     } else {
-      // Start both recording and recognition
       toast.success("Recording started.", {
         description: "Your audio recording is in progress.",
       });
@@ -173,8 +159,6 @@ export default function SpeechToTextPage() {
 
   const clearTranscription = () => {
     setTranscription("");
-
-    // Also clear audio recording if present
     if (audioUrl) {
       URL.revokeObjectURL(audioUrl);
       setAudioUrl(null);
@@ -192,10 +176,8 @@ export default function SpeechToTextPage() {
     });
   };
 
-  // Audio recording functions
   const startRecording = async () => {
     try {
-      // Clear previous recording if any
       if (audioUrl) {
         URL.revokeObjectURL(audioUrl);
         setAudioUrl(null);
@@ -229,12 +211,10 @@ export default function SpeechToTextPage() {
       setIsRecording(true);
       setRecordingDuration(0);
 
-      // Start timer for recording duration
       timerRef.current = setInterval(() => {
         setRecordingDuration((prev) => prev + 1);
       }, 1000);
 
-      // Start speech recognition if it's not already running
       if (!isRecognizing) {
         setTranscription("");
         recognitionRef.current.start();
@@ -251,16 +231,12 @@ export default function SpeechToTextPage() {
   const stopRecording = () => {
     if (mediaRecorderRef.current && isRecording) {
       const finalDuration = recordingDuration;
-
       mediaRecorderRef.current.stop();
       setIsRecording(false);
       setDuration(finalDuration);
-      // Get all tracks from the stream and stop them
       mediaRecorderRef.current.stream
         .getTracks()
         .forEach((track) => track.stop());
-
-      // Stop speech recognition if it's running
       if (isRecognizing) {
         recognitionRef.current.stop();
       }
@@ -301,7 +277,6 @@ export default function SpeechToTextPage() {
         });
       } catch (error) {
         console.error("Error sharing:", error);
-        // Fall back to download if sharing fails
         downloadRecording();
       }
     } else {
@@ -331,12 +306,10 @@ export default function SpeechToTextPage() {
     }
   };
 
-  // Handle audio play/pause events and progress tracking
   useEffect(() => {
     const currentAudioRef = audioRef.current;
 
     if (currentAudioRef) {
-      // Multiple events to catch duration
       const updateDuration = () => {
         if (
           isFinite(currentAudioRef.duration) &&
@@ -383,169 +356,259 @@ export default function SpeechToTextPage() {
   }, [audioUrl]);
 
   return (
-    <div className="container mx-auto p-4">
-      <header className="mb-6 text-center">
-        <h1 className="text-3xl font-bold">Recording Session</h1>
-      </header>
-      <Toaster richColors position="bottom-right" />
-      <Card>
-        <CardHeader className="flex flex-col items-center justify-center space-y-4">
-          <CardTitle>Translation Settings</CardTitle>
-          <div className="w-full md:w-1/2">
-            <LanguageSelector
-              sourceLanguage={sourceLanguage}
-              setSourceLanguage={setSourceLanguage}
-              showTargetLanguage={false}
-              languages={languages}
-            />
-          </div>
-        </CardHeader>
-        <CardContent className="pt-4">
-          <div className="flex flex-col items-center justify-center gap-6">
-            {/* Microphone Button */}
-            <div className="flex justify-center">
-              <div
-                className={`relative flex h-32 w-32 items-center justify-center ${isRecording ? "animate-pulse" : ""}`}
-              >
-                <Button
-                  onClick={toggleRecordingAndRecognition}
-                  className={`absolute inset-0 m-auto flex h-32 w-32 items-center justify-center rounded-full shadow-lg ${
-                    isRecording
-                      ? "bg-red-500 hover:bg-red-600"
-                      : "bg-blue-500 hover:bg-blue-600"
-                  }`}
+    <div className="relative overflow-hidden bg-gray-50 dark:bg-gray-900 pt-16 pb-16 md:pt-20 md:pb-20">
+      {/* Background gradient */}
+      <div className="absolute inset-0 bg-gradient-to-br from-blue-50 to-purple-50 dark:from-gray-900 dark:to-gray-800 z-0" />
+
+      {/* Animated circles */}
+      <div className="absolute inset-0 overflow-hidden z-0">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 0.3 }}
+          transition={{ duration: 2 }}
+          className="absolute top-20 right-32 w-64 h-64 bg-blue-400 dark:bg-blue-600 rounded-full filter blur-3xl"
+        />
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 0.2 }}
+          transition={{ duration: 2, delay: 0.5 }}
+          className="absolute bottom-20 left-32 w-80 h-80 bg-purple-400 dark:bg-purple-600 rounded-full filter blur-3xl"
+        />
+      </div>
+
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="text-center mb-12"
+        >
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-gray-900 dark:text-white">
+            <span className="block">Voice to Medical</span>
+            <span className="block text-blue-600 dark:text-blue-400">
+              Documentation
+            </span>
+          </h1>
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="mt-6 text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto"
+          >
+            Convert your voice notes into structured medical documentation with
+            our AI-powered speech recognition system.
+          </motion.p>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.8 }}
+        >
+          <Card className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden border border-gray-200 dark:border-gray-700">
+            <CardHeader className="bg-gradient-to-r from-blue-500 to-purple-600 text-white p-6">
+              <CardTitle className="text-lg font-medium">
+                Voice Transcription
+              </CardTitle>
+              <p className="text-sm text-blue-100">
+                Real-time speech to text conversion
+              </p>
+            </CardHeader>
+            <CardContent className="p-6">
+              <div className="flex flex-col items-center justify-center gap-6">
+                {/* Language Selector */}
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: 0.2 }}
+                  className="w-full md:w-2/3"
                 >
-                  {isRecording ? (
-                    <StopCircle className="size-12" />
-                  ) : (
-                    <Mic className="size-12" />
-                  )}
-                </Button>
-              </div>
-            </div>
+                  <LanguageSelector
+                    sourceLanguage={sourceLanguage}
+                    setSourceLanguage={setSourceLanguage}
+                    showTargetLanguage={false}
+                    languages={languages}
+                  />
+                </motion.div>
 
-            {/* Recording status */}
-            {isRecording && (
-              <div className="w-full max-w-md">
-                <div className="mb-2 flex items-center justify-between">
-                  <span className="text-sm font-medium">Recording</span>
-                  <span className="font-mono text-sm">
-                    {formatTime(recordingDuration)}
-                  </span>
-                </div>
-                <div className="bg-muted h-2 w-full overflow-hidden rounded-full">
-                  <div className="h-full animate-pulse bg-red-500"></div>
-                </div>
-              </div>
-            )}
-
-            {/* Instructions */}
-            <div className="text-muted-foreground my-4 max-w-md text-center text-sm">
-              {isRecording ? (
-                <p className="animate-pulse">
-                  Recording in progress... Click the stop button when finished.
-                </p>
-              ) : (
-                <p>
-                  Click the microphone button to start recording audio and
-                  transcription.
-                </p>
-              )}
-            </div>
-
-            {/* Export and Reset Buttons - only visible when not recording */}
-            {!isRecording && transcription && (
-              <div className="flex gap-3">
-                <Button variant="outline" onClick={clearTranscription}>
-                  <RefreshCcw className="mr-2 h-4 w-4" />
-                  Reset
-                </Button>
-
-                <Button
-                  variant="primary"
-                  onClick={exportToNotes}
-                  disabled={!transcription || isExporting}
+                {/* Microphone Button */}
+                <motion.div
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="flex justify-center"
                 >
-                  {isExporting ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Processing...
-                    </>
-                  ) : (
-                    <>
-                      <FileText className="mr-2 h-4 w-4" />
-                      Export to Notes
-                    </>
-                  )}
-                </Button>
-              </div>
-            )}
-
-            {/* Audio controls - only visible when recording is stopped and audio exists */}
-            {audioUrl && !isRecording && (
-              <div className="bg-card mt-4 w-full max-w-md rounded-md border p-4">
-                <h3 className="mb-3 flex items-center text-base font-medium">
-                  <AudioWaveform className="mr-2 h-4 w-4" />
-                  Audio Recording
-                </h3>
-
-                <div className="space-y-3">
-                  <audio ref={audioRef} src={audioUrl} className="hidden" />
-
-                  <div className="flex items-center space-x-3">
+                  <div
+                    className={`relative flex h-32 w-32 items-center justify-center ${isRecording ? "animate-pulse" : ""}`}
+                  >
                     <Button
-                      onClick={handlePlayPause}
-                      variant="outline"
-                      size="icon"
-                      className={`h-8 w-8 rounded-full ${isPlaying ? "bg-primary/20" : ""}`}
+                      onClick={toggleRecordingAndRecognition}
+                      className={`absolute inset-0 m-auto flex h-32 w-32 items-center justify-center rounded-full shadow-lg ${
+                        isRecording
+                          ? "bg-red-500 hover:bg-red-600"
+                          : "bg-blue-600 hover:bg-blue-700"
+                      }`}
                     >
-                      {isPlaying ? (
-                        <StopCircle className="h-4 w-4" />
+                      {isRecording ? (
+                        <StopCircle className="size-12" />
                       ) : (
-                        <Play className="h-4 w-4" />
+                        <Mic className="size-12" />
                       )}
                     </Button>
+                  </div>
+                </motion.div>
 
-                    <div className="flex-1 space-y-1">
-                      <Progress
-                        value={
-                          duration > 0 ? (currentTime / duration) * 100 : 100
-                        }
-                        className="h-1.5"
-                      />
-                      <div className="text-muted-foreground flex justify-between text-xs">
-                        <span>{formatTime(currentTime)}</span>
-                        <span>{formatTime(duration)}</span>
+                {/* Recording status */}
+                {isRecording && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5 }}
+                    className="w-full max-w-md"
+                  >
+                    <div className="mb-2 flex items-center justify-between">
+                      <span className="text-sm font-medium">Recording</span>
+                      <span className="font-mono text-sm">
+                        {formatTime(recordingDuration)}
+                      </span>
+                    </div>
+                    <div className="bg-muted h-2 w-full overflow-hidden rounded-full">
+                      <div className="h-full animate-pulse bg-red-500"></div>
+                    </div>
+                  </motion.div>
+                )}
+
+                {/* Instructions */}
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.5, delay: 0.3 }}
+                  className="text-muted-foreground my-4 max-w-md text-center text-sm"
+                >
+                  {isRecording ? (
+                    <p className="animate-pulse">
+                      Recording in progress... Click the stop button when
+                      finished.
+                    </p>
+                  ) : (
+                    <p>
+                      Click the microphone button to start recording audio and
+                      transcription.
+                    </p>
+                  )}
+                </motion.div>
+
+                {/* Export and Reset Buttons */}
+                {!isRecording && transcription && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5 }}
+                    className="flex gap-3"
+                  >
+                    <Button
+                      variant="outline"
+                      onClick={clearTranscription}
+                      className="group"
+                    >
+                      <RefreshCcw className="mr-2 h-4 w-4 group-hover:rotate-180 transition-transform" />
+                      Reset
+                    </Button>
+
+                    <Button
+                      variant="default"
+                      onClick={exportToNotes}
+                      disabled={!transcription || isExporting}
+                      className="bg-blue-600 hover:bg-blue-700 text-white group"
+                    >
+                      {isExporting ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Processing...
+                        </>
+                      ) : (
+                        <>
+                          <FileText className="mr-2 h-4 w-4" />
+                          Export to Notes
+                          <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                        </>
+                      )}
+                    </Button>
+                  </motion.div>
+                )}
+
+                {/* Audio controls */}
+                {audioUrl && !isRecording && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5 }}
+                    className="bg-card mt-4 w-full max-w-md rounded-md border border-gray-200 dark:border-gray-700 p-4"
+                  >
+                    <h3 className="mb-3 flex items-center text-base font-medium">
+                      <AudioWaveform className="mr-2 h-4 w-4" />
+                      Audio Recording
+                    </h3>
+
+                    <div className="space-y-3">
+                      <audio ref={audioRef} src={audioUrl} className="hidden" />
+
+                      <div className="flex items-center space-x-3">
+                        <Button
+                          onClick={handlePlayPause}
+                          variant="outline"
+                          size="icon"
+                          className={`h-8 w-8 rounded-full ${isPlaying ? "bg-blue-100 dark:bg-blue-900" : ""}`}
+                        >
+                          {isPlaying ? (
+                            <StopCircle className="h-4 w-4" />
+                          ) : (
+                            <Play className="h-4 w-4" />
+                          )}
+                        </Button>
+
+                        <div className="flex-1 space-y-1">
+                          <Progress
+                            value={
+                              duration > 0 ? (currentTime / duration) * 100 : 100
+                            }
+                            className="h-1.5"
+                          />
+                          <div className="text-muted-foreground flex justify-between text-xs">
+                            <span>{formatTime(currentTime)}</span>
+                            <span>{formatTime(duration)}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          onClick={downloadRecording}
+                          variant="outline"
+                          size="sm"
+                          className="h-8 flex-1 text-xs"
+                        >
+                          <Download className="mr-1 h-3 w-3" />
+                          Download
+                        </Button>
+                        <Button
+                          onClick={shareRecording}
+                          variant="outline"
+                          size="sm"
+                          className="h-8 flex-1 text-xs"
+                        >
+                          <Share2 className="mr-1 h-3 w-3" />
+                          Share
+                        </Button>
                       </div>
                     </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      onClick={downloadRecording}
-                      variant="outline"
-                      size="sm"
-                      className="h-8 flex-1 text-xs"
-                    >
-                      <Download className="mr-1 h-3 w-3" />
-                      Download
-                    </Button>
-                    <Button
-                      onClick={shareRecording}
-                      variant="outline"
-                      size="sm"
-                      className="h-8 flex-1 text-xs"
-                    >
-                      <Share2 className="mr-1 h-3 w-3" />
-                      Share
-                    </Button>
-                  </div>
-                </div>
+                  </motion.div>
+                )}
               </div>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </div>
+      <Toaster richColors position="bottom-right" />
     </div>
   );
 }

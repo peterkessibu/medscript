@@ -3,19 +3,13 @@
 import { useState, useEffect } from "react";
 import { Search, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-// Extend the Window interface
-declare global {
-  interface Window {
-    setActiveTab?: React.Dispatch<React.SetStateAction<string>>;
-  }
-}
+import { motion } from "framer-motion";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
+  CardDescription,
 } from "@/components/ui/card";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Input } from "@/components/ui/input";
@@ -25,6 +19,13 @@ import { QuickStats } from "@/components/dashboard/quick-stats";
 import { AppointmentsCalendar } from "@/components/dashboard/appointments-calendar";
 import SoapNoteDisplay from "@/components/TTS/SoapNote";
 import SpeechToTextPage from "@/components/TTS/SpeechToText";
+
+// Extend the Window interface
+declare global {
+  interface Window {
+    setActiveTab?: React.Dispatch<React.SetStateAction<string>>;
+  }
+}
 
 export function DashboardPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -37,104 +38,163 @@ export function DashboardPage() {
     };
   }, []);
 
+  // Animation variants
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.2,
+        delayChildren: 0.3,
+      },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: -20 },
+    visible: { opacity: 1, y: 0 },
+  };
+
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full">
-        <SidebarInset className="w-full">
-          <div className="flex flex-col">
-            <div className="px-6 pt-4">
-              <Tabs
-                value={activeTab}
-                onValueChange={setActiveTab}
-                className="w-full"
-              >
-                <TabsList className="w-full border-b">
-                  <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
-                  <TabsTrigger value="text-to-speech">Recording</TabsTrigger>
-                  <TabsTrigger value="notes">Notes</TabsTrigger>
+      <div className="relative min-h-screen w-full bg-gray-50 dark:bg-gray-900">
+        {/* Background gradient */}
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-50 to-purple-50 dark:from-gray-900 dark:to-gray-800 z-0" />
+
+        {/* Animated circles */}
+        <div className="absolute inset-0 overflow-hidden z-0">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.3 }}
+            transition={{ duration: 2 }}
+            className="absolute top-20 right-32 w-64 h-64 bg-blue-400 dark:bg-blue-600 rounded-full filter blur-3xl"
+          />
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.2 }}
+            transition={{ duration: 2, delay: 0.5 }}
+            className="absolute bottom-20 left-32 w-80 h-80 bg-purple-400 dark:bg-purple-600 rounded-full filter blur-3xl"
+          />
+        </div>
+
+        <SidebarInset className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+            className="flex flex-col py-8"
+          >
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+              <motion.div variants={itemVariants}>
+                <TabsList className="w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-1 mb-6">
+                  <TabsTrigger
+                    value="dashboard"
+                    className="data-[state=active]:bg-blue-600 data-[state=active]:text-white rounded-lg"
+                  >
+                    Dashboard
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="text-to-speech"
+                    className="data-[state=active]:bg-blue-600 data-[state=active]:text-white rounded-lg"
+                  >
+                    Recording
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="notes"
+                    className="data-[state=active]:bg-blue-600 data-[state=active]:text-white rounded-lg"
+                  >
+                    Notes
+                  </TabsTrigger>
                 </TabsList>
+              </motion.div>
 
-                <TabsContent value="dashboard">
-                  <header className="bg-background sticky top-0 z-10 flex h-16 items-center gap-4 border-b px-6">
-                    <div className="flex flex-1 items-center gap-4">
-                      <form className="flex-1 md:max-w-sm">
-                        <div className="relative">
-                          <Search className="text-muted-foreground absolute top-2.5 left-2.5 h-4 w-4" />
-                          <Input
-                            type="search"
-                            placeholder="Search patients"
-                            className="bg-background w-full pl-8 md:w-[300px]"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                          />
-                        </div>
-                      </form>
-                      <div className="ml-auto flex items-center gap-1">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="gap-1"
-                          title="Settings"
-                        >
-                          <Settings className="h-4 w-4" />
-                          <span className="hidden md:inline">Settings</span>
-                        </Button>
+              <TabsContent value="dashboard">
+                <motion.div variants={containerVariants}>
+                  <motion.header
+                    variants={itemVariants}
+                    className="flex items-center gap-4 mb-6"
+                  >
+                    <form className="flex-1 md:max-w-sm">
+                      <div className="relative">
+                        <Search className="absolute top-2.5 left-2.5 h-4 w-4 text-gray-600 dark:text-gray-400" />
+                        <Input
+                          type="search"
+                          placeholder="Search patients"
+                          className="w-full pl-8 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                        />
                       </div>
-                    </div>
-                  </header>
-                  <main className="w-full flex-1 py-4">
-                    <div className="flex flex-col gap-6">
-                      <div className="flex items-center justify-between">
-                        <h1 className="text-2xl font-bold tracking-tight">
-                          Welcome, Dr. Smith
-                        </h1>
-                      </div>
+                    </form>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-1 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900"
+                    >
+                      <Settings className="h-4 w-4" />
+                      <span className="hidden md:inline">Settings</span>
+                    </Button>
+                  </motion.header>
 
-                      <QuickStats />
+                  <motion.h1
+                    variants={itemVariants}
+                    className="text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white mb-6"
+                  >
+                    Welcome, Dr. Smith
+                  </motion.h1>
 
-                      <div className="grid gap-6 md:grid-cols-2">
-                        <Card>
-                          <CardHeader>
-                            <CardTitle>Recent Activity</CardTitle>
-                            <CardDescription>
-                              Your latest recordings and patient interactions
-                            </CardDescription>
-                          </CardHeader>
-                          <CardContent>
-                            <ActivityFeed />
-                          </CardContent>
-                        </Card>
+                  <motion.div variants={itemVariants}>
+                    <QuickStats />
+                  </motion.div>
 
-                        <Card>
-                          <CardHeader>
-                            <CardTitle>Upcoming Appointments</CardTitle>
-                            <CardDescription>
-                              Your schedule for today
-                            </CardDescription>
-                          </CardHeader>
-                          <CardContent>
-                            <AppointmentsCalendar />
-                          </CardContent>
-                        </Card>
-                      </div>
-                    </div>
-                  </main>
-                </TabsContent>
+                  <motion.div
+                    variants={itemVariants}
+                    className="grid gap-6 md:grid-cols-2 mt-6"
+                  >
+                    <Card className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 shadow-xl">
+                      <CardHeader>
+                        <CardTitle className="text-gray-900 dark:text-white">
+                          Recent Activity
+                        </CardTitle>
+                        <CardDescription className="text-gray-600 dark:text-gray-300">
+                          Your latest recordings and patient interactions
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <ActivityFeed />
+                      </CardContent>
+                    </Card>
 
-                <TabsContent value="notes">
-                  <div className="py-4">
-                    <SoapNoteDisplay />
-                  </div>
-                </TabsContent>
+                    <Card className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 shadow-xl">
+                      <CardHeader>
+                        <CardTitle className="text-gray-900 dark:text-white">
+                          Upcoming Appointments
+                        </CardTitle>
+                        <CardDescription className="text-gray-600 dark:text-gray-300">
+                          Your schedule for today
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <AppointmentsCalendar />
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                </motion.div>
+              </TabsContent>
 
-                <TabsContent value="text-to-speech">
-                  <div className="py-4">
-                    <SpeechToTextPage />
-                  </div>
-                </TabsContent>
-              </Tabs>
-            </div>
-          </div>
+              <TabsContent value="notes">
+                <motion.div variants={itemVariants}>
+                  <SoapNoteDisplay />
+                </motion.div>
+              </TabsContent>
+
+              <TabsContent value="text-to-speech">
+                <motion.div variants={itemVariants}>
+                  <SpeechToTextPage />
+                </motion.div>
+              </TabsContent>
+            </Tabs>
+          </motion.div>
         </SidebarInset>
       </div>
     </SidebarProvider>
