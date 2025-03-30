@@ -1,29 +1,17 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { NextResponse } from "next/server";
 
-const apiKey = process.env.GEMINI_API_KEY_TRANSLATE;
-const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
-
-const model = genAI?.getGenerativeModel({
-  model: "gemini-2.0-flash-lite",
-});
-
-const generationConfig = {
-  temperature: 1,
-  topP: 0.95,
-  topK: 64,
-  maxOutputTokens: 8192,
-  responseMimeType: "text/plain",
-};
+// Use the same environment variable as your working routes
+const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
 
 export async function POST(request) {
   try {
-    // Check if GEMINI_API_KEY_TRANSLATE is available
+    // Check if API key is available
     if (!apiKey) {
-      console.error("Missing GEMINI_API_KEY_TRANSLATE environment variable");
+      console.error("Missing API key environment variable");
       return NextResponse.json(
         { error: "API key configuration error" },
-        { status: 500 },
+        { status: 500 }
       );
     }
 
@@ -34,33 +22,17 @@ export async function POST(request) {
     if (!text || !targetLanguage) {
       return NextResponse.json(
         { error: "Text and target language are required" },
-        { status: 400 },
+        { status: 400 }
       );
     }
 
-    const chatSession = model.startChat({
-      generationConfig,
-      history: [
-        {
-          role: "user",
-          parts: [
-            {
-              text: "You are a live translator app that translates between languages accurately. Respond only with the translation, no additional text.",
-            },
-          ],
-        },
-        {
-          role: "model",
-          parts: [
-            {
-              text: "I'll translate text accurately and provide only the translation without additional commentary.",
-            },
-          ],
-        },
-      ],
+    // Initialize the model inside the handler - like the summary route
+    const genAI = new GoogleGenerativeAI(apiKey);
+    const model = genAI.getGenerativeModel({
+      model: "gemini-1.5-flash-8b" 
     });
 
-    // Send message to get translation
+    // Create prompt for translation
     const prompt = `You're processing speech-to-text transcription that may contain errors, filler words, or lack proper structure.
 
     First, correct any grammatical errors, typos, or speech artifacts in this transcription.
@@ -72,7 +44,16 @@ export async function POST(request) {
 
     Respond only with the translated, corrected text - no explanations or additional commentary.`;
 
-    const result = await chatSession.sendMessage(prompt);
+    // Use generateContent directly instead of startChat - like your other working routes
+    const result = await model.generateContent({
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: 0.2,
+        topP: 0.8,
+        maxOutputTokens: 4096,
+      }
+    });
+
     const translatedText = result.response.text();
 
     // Return the translated text
@@ -81,7 +62,7 @@ export async function POST(request) {
     console.error("Translation error:", error);
     return NextResponse.json(
       { error: "Failed to translate text", details: error.message },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }
