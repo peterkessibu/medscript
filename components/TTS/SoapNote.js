@@ -31,6 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import PdfExporter from "./PdfExporter";
 
 export default function NotesPage() {
   const [transcriptionText, setTranscriptionText] = useState("");
@@ -62,6 +63,19 @@ export default function NotesPage() {
   });
   const [isSoapTranslating, setIsSoapTranslating] = useState(false);
   const [soapDisplayMode, setSoapDisplayMode] = useState("original");
+
+  //Pdf export function
+  const { exportToPdf } = PdfExporter({
+    soapNote: processedNote,
+    translatedSoap,
+    inTranslatedMode:
+      soapTranslationEnabled && soapDisplayMode === "translated",
+    isDisabled:
+      !processedNote.subjective &&
+      !processedNote.objective &&
+      !processedNote.assessment &&
+      !processedNote.plan,
+  });
 
   const languages = [
     { code: "en-US", name: "English" },
@@ -793,14 +807,10 @@ export default function NotesPage() {
                 !processedNote.assessment &&
                 !processedNote.plan
               }
-              onClick={() =>
-                toast.success("Note saved successfully", {
-                  description: "Your SOAP note has been saved.",
-                })
-              }
+              onClick={exportToPdf}
             >
               <Save className="mr-2 h-4 w-4" />
-              Save Note
+              Save Note as pdf
             </Button>
           </CardFooter>
         </Card>
