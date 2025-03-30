@@ -16,8 +16,29 @@ const generationConfig = {
   responseMimeType: "text/plain",
 };
 
+// Add OPTIONS handler for CORS preflight requests
+export async function OPTIONS() {
+  return new NextResponse(null, {
+    status: 200,
+    headers: {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    },
+  });
+}
+
 export async function POST(request) {
   try {
+    // Check if GEMINI_API_KEY_TRANSLATE is available
+    if (!apiKey) {
+      console.error("Missing GEMINI_API_KEY_TRANSLATE environment variable");
+      return NextResponse.json(
+        { error: "API key configuration error" },
+        { status: 500 }
+      );
+    }
+
     // Parse the incoming request body
     const body = await request.json();
     const { text, targetLanguage } = body;
