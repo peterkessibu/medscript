@@ -455,7 +455,7 @@ export default function SpeechToTextPage() {
 
             {/* Export and Reset Buttons - only visible when not recording */}
             {!isRecording && transcription && (
-              <div className="flex gap-3">
+              <div className="flex w-full max-w-md flex-wrap justify-center gap-3">
                 <Button variant="outline" onClick={clearTranscription}>
                   <RefreshCcw className="mr-2 h-4 w-4" />
                   Reset
