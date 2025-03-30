@@ -29,6 +29,7 @@
     "embla-carousel": "^8.5.2",
     "embla-carousel-autoplay": "^8.5.2",
     "embla-carousel-react": "^8.5.2",
+    "framer-motion": "^12.6.2",
     "firebase": "^11.5.0",
     "html2canvas": "^1.4.1",
     "jspdf": "^3.0.1",
