@@ -80,7 +80,7 @@ const testimonials = [
 
 export default function TestimonialCarousel() {
   return (
-    <div className="relative mx-auto max-w-full md:max-w-3xl px-4 py-8">
+    <div className="relative mx-auto max-w-full px-4 py-8 md:max-w-3xl">
       <div className="mb-8 text-center">
         <h2 className="text-3xl font-bold tracking-tight">
           What Our Clients Say

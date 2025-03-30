@@ -63,7 +63,7 @@ export async function POST(request) {
 
     Respond only with the translated, corrected text - no explanations or additional commentary.`;
     const result = await chatSession.sendMessage(prompt);
-    const translatedText = await result.response.text();
+    const translatedText = result.response.text();
 
     // Return the translated text
     return NextResponse.json({ translatedText });
