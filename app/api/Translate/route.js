@@ -51,14 +51,12 @@ export async function POST(request) {
         top_p: 0.8
       })
     });
-
+    
     if (!response.ok) {
       throw new Error(`Groq API error: ${response.statusText}`);
     }
-
     const data = await response.json();
     const translatedText = data.choices[0]?.message?.content?.trim();
-
     return NextResponse.json({ translatedText });
   } catch (error) {
     console.error("Translation error:", error);

@@ -197,6 +197,7 @@ export default function NotesPage() {
 
     try {
       setIsTranslating(true);
+      console.log("Translating text:", text, "to", targetLang);
       const response = await axios.post("/api/translate", {
         text,
         targetLanguage: targetLang,
