@@ -1,21 +1,16 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { NextResponse } from "next/server";
-
-// Use the same environment variable as your working routes
-const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
 
 export async function POST(request) {
   try {
-    // Check if API key is available
-    if (!apiKey) {
-      console.error("Missing API key environment variable");
+    const groqApiKey = process.env.GROQ_API_KEY;
+    if (!groqApiKey) {
+      console.error("Missing GROQ_API_KEY environment variable");
       return NextResponse.json(
         { error: "API key configuration error" },
         { status: 500 }
       );
     }
 
-    // Parse the incoming request body
     const body = await request.json().catch(() => ({}));
     const { text, targetLanguage } = body;
 
@@ -26,13 +21,6 @@ export async function POST(request) {
       );
     }
 
-    // Initialize the model inside the handler - like the summary route
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({
-      model: "gemini-1.5-flash-8b" 
-    });
-
-    // Create prompt for translation
     const prompt = `You're processing speech-to-text transcription that may contain errors, filler words, or lack proper structure.
 
     First, correct any grammatical errors, typos, or speech artifacts in this transcription.
@@ -44,19 +32,33 @@ export async function POST(request) {
 
     Respond only with the translated, corrected text - no explanations or additional commentary.`;
 
-    // Use generateContent directly instead of startChat - like your other working routes
-    const result = await model.generateContent({
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: {
+    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${groqApiKey}`
+      },
+      body: JSON.stringify({
+        model: "llama-3.3-70b-versatile",
+        messages: [
+          {
+            role: "user",
+            content: prompt
+          }
+        ],
         temperature: 0.2,
-        topP: 0.8,
-        maxOutputTokens: 4096,
-      }
+        max_tokens: 4096,
+        top_p: 0.8
+      })
     });
 
-    const translatedText = result.response.text();
+    if (!response.ok) {
+      throw new Error(`Groq API error: ${response.statusText}`);
+    }
 
-    // Return the translated text
+    const data = await response.json();
+    const translatedText = data.choices[0]?.message?.content?.trim();
+
     return NextResponse.json({ translatedText });
   } catch (error) {
     console.error("Translation error:", error);
