@@ -50,6 +50,7 @@ export default function NotesPage() {
   const [translatedText, setTranslatedText] = useState("");
   const [isTranslating, setIsTranslating] = useState(false);
   const [displayMode, setDisplayMode] = useState("original");
+  const [shouldTranslate, setShouldTranslate] = useState(false);
 
   // Add these additional states to your component:
   const [soapTranslationEnabled, setSoapTranslationEnabled] = useState(false);
@@ -62,6 +63,7 @@ export default function NotesPage() {
   });
   const [isSoapTranslating, setIsSoapTranslating] = useState(false);
   const [soapDisplayMode, setSoapDisplayMode] = useState("original");
+  const [shouldTranslateSoap, setShouldTranslateSoap] = useState(false);
 
   const languages = [
     { code: "en-US", name: "English" },
@@ -178,63 +180,71 @@ export default function NotesPage() {
     processData();
   }, [shouldProcess, transcriptionText]);
 
-  // Handle translation when enabled and text changes
+  // Translation effect - only runs when shouldTranslate is true
   useEffect(() => {
-    if (!translationEnabled || !targetLanguage) {
-      setDisplayMode("original");
-      return;
-    }
+    if (!shouldTranslate) return;
 
-    const timeoutId = setTimeout(async () => {
-      if (transcriptionText.trim()) {
-        try {
-          setIsTranslating(true);
-          // Use axios.post like the /api/notes implementation.
-          const response = await axios.post("/api/translate", {
-            text: transcriptionText,
-            targetLanguage,
-          });
-          // Expect response.data.translatedText per your API.
-          setTranslatedText(response.data.translatedText);
-          setDisplayMode("translated"); // Automatically show translated view
-        } catch (error) {
-          console.error("Translation error:", error);
-          toast.error("Translation failed", {
-            description: "Please try again later.",
-          });
-        } finally {
-          setIsTranslating(false);
-        }
+    const translateText = async () => {
+      if (!transcriptionText.trim() || !targetLanguage) {
+        setShouldTranslate(false);
+        setIsTranslating(false);
+        return;
       }
-    }, 1000); // 1-second debounce
 
-    return () => clearTimeout(timeoutId);
-  }, [transcriptionText, translationEnabled, targetLanguage]);
+      setIsTranslating(true);
 
-  // Replace the existing SOAP translation logic with direct API calls
-  useEffect(() => {
-    if (!soapTranslationEnabled || !soapTargetLanguage) {
-      return;
-    }
-
-    // Check if any SOAP sections exist to translate
-    if (!(processedNote.subjective ||
-      processedNote.objective ||
-      processedNote.assessment ||
-      processedNote.plan)) {
-      return;
-    }
-
-    const timeoutId = setTimeout(async () => {
       try {
-        setIsSoapTranslating(true);
+        // Use the same structure as the notes API request
+        const response = await axios.post("/api/translate", {
+          text: transcriptionText,
+          targetLanguage,
+        });
 
+        if (response.data && response.data.translatedText) {
+          setTranslatedText(response.data.translatedText);
+          setDisplayMode("translated");
+        } else {
+          throw new Error("Invalid translation API response");
+        }
+      } catch (error) {
+        console.error("Translation error:", error);
+        toast.error("Translation failed", {
+          description: "Please try again later.",
+        });
+      } finally {
+        setIsTranslating(false);
+        setShouldTranslate(false);
+      }
+    };
+
+    translateText();
+  }, [shouldTranslate, transcriptionText, targetLanguage]);
+
+  // SOAP translation effect - only runs when shouldTranslateSoap is true
+  useEffect(() => {
+    if (!shouldTranslateSoap) return;
+
+    const translateSoap = async () => {
+      const hasSoapContent = processedNote.subjective ||
+        processedNote.objective ||
+        processedNote.assessment ||
+        processedNote.plan;
+
+      if (!hasSoapContent || !soapTargetLanguage) {
+        setShouldTranslateSoap(false);
+        setIsSoapTranslating(false);
+        return;
+      }
+
+      setIsSoapTranslating(true);
+
+      try {
         // Create array of promises for parallel translation
-        const promises = [];
+        const requests = [];
         const sections = [];
 
         if (processedNote.subjective) {
-          promises.push(axios.post("/api/translate", {
+          requests.push(axios.post("/api/translate", {
             text: processedNote.subjective,
             targetLanguage: soapTargetLanguage
           }));
@@ -242,7 +252,7 @@ export default function NotesPage() {
         }
 
         if (processedNote.objective) {
-          promises.push(axios.post("/api/translate", {
+          requests.push(axios.post("/api/translate", {
             text: processedNote.objective,
             targetLanguage: soapTargetLanguage
           }));
@@ -250,7 +260,7 @@ export default function NotesPage() {
         }
 
         if (processedNote.assessment) {
-          promises.push(axios.post("/api/translate", {
+          requests.push(axios.post("/api/translate", {
             text: processedNote.assessment,
             targetLanguage: soapTargetLanguage
           }));
@@ -258,45 +268,72 @@ export default function NotesPage() {
         }
 
         if (processedNote.plan) {
-          promises.push(axios.post("/api/translate", {
+          requests.push(axios.post("/api/translate", {
             text: processedNote.plan,
             targetLanguage: soapTargetLanguage
           }));
           sections.push("plan");
         }
 
-        // Execute all translations
-        const results = await Promise.all(promises);
+        const results = await Promise.all(requests);
 
-        // Build the translated SOAP note
-        const translatedSoapData = {
+        const translatedSections = {
           subjective: "",
           objective: "",
           assessment: "",
           plan: ""
         };
 
-        // Map results back to the appropriate sections
         results.forEach((response, index) => {
           if (response.data && response.data.translatedText) {
-            translatedSoapData[sections[index]] = response.data.translatedText;
+            translatedSections[sections[index]] = response.data.translatedText;
           }
         });
 
-        setTranslatedSoap(translatedSoapData);
+        setTranslatedSoap(translatedSections);
         setSoapDisplayMode("translated");
       } catch (error) {
-        console.error("Error translating SOAP notes:", error);
+        console.error("SOAP translation error:", error);
         toast.error("Failed to translate SOAP notes", {
-          description: "Please try again later"
+          description: "Please try again later."
         });
       } finally {
         setIsSoapTranslating(false);
+        setShouldTranslateSoap(false);
       }
-    }, 1000); // 1-second debounce
+    };
 
-    return () => clearTimeout(timeoutId);
-  }, [processedNote, soapTranslationEnabled, soapTargetLanguage]);
+    translateSoap();
+  }, [shouldTranslateSoap, processedNote, soapTargetLanguage]);
+
+  // Trigger translation when translation is enabled or language changes
+  useEffect(() => {
+    if (translationEnabled && targetLanguage && transcriptionText.trim()) {
+      // Add debounce for text typing
+      const timeoutId = setTimeout(() => {
+        setShouldTranslate(true);
+      }, 1000);
+      return () => clearTimeout(timeoutId);
+    } else if (!translationEnabled) {
+      setDisplayMode("original");
+    }
+  }, [translationEnabled, targetLanguage, transcriptionText]);
+
+  // Trigger SOAP translation when enabled or language changes
+  useEffect(() => {
+    if (soapTranslationEnabled && soapTargetLanguage) {
+      const hasSoapContent = processedNote.subjective ||
+        processedNote.objective ||
+        processedNote.assessment ||
+        processedNote.plan;
+
+      if (hasSoapContent) {
+        setShouldTranslateSoap(true);
+      }
+    } else if (!soapTranslationEnabled) {
+      setSoapDisplayMode("original");
+    }
+  }, [soapTranslationEnabled, soapTargetLanguage, processedNote]);
 
   const handleProcessClick = () => {
     setShouldProcess(true);
@@ -362,7 +399,10 @@ export default function NotesPage() {
                     checked={translationEnabled}
                     onCheckedChange={(checked) => {
                       setTranslationEnabled(checked);
-                      if (!checked) {
+                      if (checked && targetLanguage && transcriptionText.trim()) {
+                        // Immediately trigger translation when the switch is turned on
+                        setShouldTranslate(true);
+                      } else if (!checked) {
                         setDisplayMode("original");
                         setTranslatedText(""); // Clear translated text when toggled off
                       }
@@ -385,8 +425,7 @@ export default function NotesPage() {
                         setTargetLanguage(value);
                         // Immediately trigger translation if there's text to translate
                         if (translationEnabled && transcriptionText.trim()) {
-                          setDisplayMode("original"); // Reset to original while translating
-                          setIsTranslating(true);
+                          setShouldTranslate(true);
                         }
                       }}
                     >
@@ -492,7 +531,14 @@ export default function NotesPage() {
                     checked={soapTranslationEnabled}
                     onCheckedChange={(checked) => {
                       setSoapTranslationEnabled(checked);
-                      if (!checked) {
+                      if (checked && soapTargetLanguage &&
+                        (processedNote.subjective ||
+                          processedNote.objective ||
+                          processedNote.assessment ||
+                          processedNote.plan)) {
+                        // Immediately trigger translation when the switch is turned on
+                        setShouldTranslateSoap(true);
+                      } else if (!checked) {
                         setSoapDisplayMode("original");
                         setTranslatedSoap({
                           subjective: "",
@@ -524,8 +570,7 @@ export default function NotesPage() {
                             processedNote.objective ||
                             processedNote.assessment ||
                             processedNote.plan)) {
-                          setSoapDisplayMode("original"); // Reset to original while translating
-                          setIsSoapTranslating(true);
+                          setShouldTranslateSoap(true);
                         }
                       }}
                     >
