@@ -1,27 +1,28 @@
 import { NextResponse } from "next/server";
 
-// Add an OPTIONS handler for CORS preflight requests
+// Helper function to handle CORS
+function corsHeaders() {
+  return {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+  };
+}
+
+// Handle OPTIONS requests for CORS preflight
 export async function OPTIONS() {
-  return new NextResponse(null, {
+  return NextResponse.json({}, {
     status: 200,
     headers: {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, Authorization",
+      ...corsHeaders(),
       "Access-Control-Max-Age": "86400",
     },
   });
 }
 
+// The main API handler for translation
 export async function POST(request) {
   try {
-    // Add CORS headers to the POST response as well
-    const corsHeaders = {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, Authorization",
-    };
-
     const groqApiKey = process.env.GROQ_API_KEY;
     if (!groqApiKey) {
       console.error("Missing GROQ_API_KEY environment variable");
@@ -29,12 +30,26 @@ export async function POST(request) {
         { error: "API key configuration error" },
         {
           status: 500,
-          headers: corsHeaders,
-        },
+          headers: corsHeaders(),
+        }
       );
     }
 
-    const body = await request.json().catch(() => ({}));
+    // Parse the request body
+    let body;
+    try {
+      body = await request.json();
+    } catch (error) {
+      console.error("Error parsing request body:", error);
+      return NextResponse.json(
+        { error: "Invalid request body" },
+        {
+          status: 400,
+          headers: corsHeaders(),
+        }
+      );
+    }
+
     const { text, targetLanguage } = body;
 
     if (!text || !targetLanguage) {
@@ -42,8 +57,8 @@ export async function POST(request) {
         { error: "Text and target language are required" },
         {
           status: 400,
-          headers: corsHeaders,
-        },
+          headers: corsHeaders(),
+        }
       );
     }
 
@@ -78,7 +93,7 @@ export async function POST(request) {
           max_tokens: 4096,
           top_p: 0.8,
         }),
-      },
+      }
     );
 
     if (!response.ok) {
@@ -88,19 +103,26 @@ export async function POST(request) {
     const data = await response.json();
     const translatedText = data.choices[0]?.message?.content?.trim();
 
-    return NextResponse.json({ translatedText }, { headers: corsHeaders });
+    return NextResponse.json({ translatedText }, { headers: corsHeaders() });
   } catch (error) {
     console.error("Translation error:", error);
     return NextResponse.json(
       { error: "Failed to translate text", details: error.message },
       {
         status: 500,
-        headers: {
-          "Access-Control-Allow-Origin": "*",
-          "Access-Control-Allow-Methods": "POST, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type, Authorization",
-        },
-      },
+        headers: corsHeaders(),
+      }
     );
   }
+}
+
+// Add GET method to handle potential misrouted requests
+export async function GET() {
+  return NextResponse.json(
+    { error: "This endpoint only accepts POST requests" },
+    {
+      status: 405,
+      headers: corsHeaders(),
+    }
+  );
 }
