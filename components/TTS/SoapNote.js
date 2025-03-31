@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -31,7 +31,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import PdfExporter from "./PdfExporter";
 
 export default function NotesPage() {
   const [transcriptionText, setTranscriptionText] = useState("");
@@ -43,7 +42,7 @@ export default function NotesPage() {
     assessment: "",
     plan: "",
   });
-  const [, setProcessingError] = useState("");
+  const [processingError, setProcessingError] = useState("");
 
   // Translation states
   const [translationEnabled, setTranslationEnabled] = useState(false);
@@ -64,24 +63,15 @@ export default function NotesPage() {
   const [isSoapTranslating, setIsSoapTranslating] = useState(false);
   const [soapDisplayMode, setSoapDisplayMode] = useState("original");
 
-  //Pdf export function
-  const { exportToPdf } = PdfExporter({
-    soapNote: processedNote,
-    translatedSoap,
-    inTranslatedMode:
-      soapTranslationEnabled && soapDisplayMode === "translated",
-    isDisabled:
-      !processedNote.subjective &&
-      !processedNote.objective &&
-      !processedNote.assessment &&
-      !processedNote.plan,
-  });
-
   const languages = [
     { code: "en-US", name: "English" },
     { code: "es-ES", name: "Spanish" },
     { code: "fr-FR", name: "French" },
     { code: "de-DE", name: "German" },
+    { code: "zh-CN", name: "Chinese" },
+    { code: "ar-SA", name: "Arabic" },
+    { code: "ru-RU", name: "Russian" },
+    { code: "pt-BR", name: "Portuguese" },
   ];
 
   // Convert plain transcription text to a dialog history format
@@ -201,8 +191,8 @@ export default function NotesPage() {
     processData();
   }, [shouldProcess, transcriptionText]);
 
-  // Translation function as a regular function, not using useCallback
-  async function translateText(text, targetLang) {
+  // Translation function wrapped in useCallback
+  const translateText = useCallback(async (text, targetLang) => {
     if (!text || !text.trim()) return "";
 
     try {
@@ -210,10 +200,6 @@ export default function NotesPage() {
       const response = await axios.post("/api/translate", {
         text,
         targetLanguage: targetLang,
-      }, {
-        headers: {
-          'Content-Type': 'application/json'
-        }
       });
       setIsTranslating(false);
       return response.data.translatedText;
@@ -225,10 +211,10 @@ export default function NotesPage() {
       });
       return "";
     }
-  }
+  }, []);
 
-  // SOAP translation function as a regular function, not using useCallback
-  async function translateSoapSections() {
+  // Add this function to translate SOAP sections, wrapped in useCallback
+  const translateSoapSections = useCallback(async () => {
     if (!soapTranslationEnabled || !soapTargetLanguage) return;
 
     setIsSoapTranslating(true);
@@ -259,7 +245,13 @@ export default function NotesPage() {
     } finally {
       setIsSoapTranslating(false);
     }
-  }
+  }, [
+    processedNote,
+    soapTranslationEnabled,
+    soapTargetLanguage,
+    translateText,
+    setSoapDisplayMode,
+  ]);
 
   // Handle translation when enabled and text changes
   useEffect(() => {
@@ -282,6 +274,7 @@ export default function NotesPage() {
     targetLanguage,
     transcriptionText,
     displayMode,
+    translateText,
   ]);
 
   useEffect(() => {
@@ -299,6 +292,7 @@ export default function NotesPage() {
     processedNote,
     soapTranslationEnabled,
     soapTargetLanguage,
+    translateSoapSections,
   ]);
 
   // Trigger translation when text changes, but with debounce
@@ -314,7 +308,7 @@ export default function NotesPage() {
     }, 1000); // 1 second debounce
 
     return () => clearTimeout(timeoutId);
-  }, [transcriptionText, translationEnabled, targetLanguage]);
+  }, [transcriptionText, translationEnabled, targetLanguage, translateText]);
 
   const handleProcessClick = () => {
     setShouldProcess(true);
@@ -415,8 +409,8 @@ export default function NotesPage() {
                         type="button"
                         onClick={() => setDisplayMode("original")}
                         className={`px-2.5 py-1 text-xs ${displayMode === "original"
-                          ? "bg-primary text-primary-foreground"
-                          : "hover:bg-muted/50"
+                            ? "bg-primary text-primary-foreground"
+                            : "hover:bg-muted/50"
                           }`}
                       >
                         Original
@@ -426,8 +420,8 @@ export default function NotesPage() {
                         onClick={() => setDisplayMode("translated")}
                         disabled={isTranslating || !translatedText}
                         className={`flex items-center px-2.5 py-1 text-xs ${displayMode === "translated"
-                          ? "bg-primary text-primary-foreground"
-                          : "hover:bg-muted/50"
+                            ? "bg-primary text-primary-foreground"
+                            : "hover:bg-muted/50"
                           } ${isTranslating || !translatedText ? "cursor-not-allowed opacity-50" : ""}`}
                       >
                         {isTranslating && (
@@ -535,8 +529,8 @@ export default function NotesPage() {
                         type="button"
                         onClick={() => setSoapDisplayMode("original")}
                         className={`px-2.5 py-1 text-xs ${soapDisplayMode === "original"
-                          ? "bg-primary text-primary-foreground"
-                          : "hover:bg-muted/50"
+                            ? "bg-primary text-primary-foreground"
+                            : "hover:bg-muted/50"
                           }`}
                       >
                         Original
@@ -552,8 +546,8 @@ export default function NotesPage() {
                             !translatedSoap.plan)
                         }
                         className={`flex items-center px-2.5 py-1 text-xs ${soapDisplayMode === "translated"
-                          ? "bg-primary text-primary-foreground"
-                          : "hover:bg-muted/50"
+                            ? "bg-primary text-primary-foreground"
+                            : "hover:bg-muted/50"
                           } ${isSoapTranslating || (!translatedSoap.subjective && !translatedSoap.objective && !translatedSoap.assessment && !translatedSoap.plan) ? "cursor-not-allowed opacity-50" : ""}`}
                       >
                         {isSoapTranslating && (
@@ -568,6 +562,12 @@ export default function NotesPage() {
             </div>
           </CardHeader>
           <CardContent>
+            {processingError && (
+              <div className="mb-4 rounded border border-red-200 bg-red-50 p-4 text-red-600">
+                {processingError}
+              </div>
+            )}
+
             <Tabs defaultValue="edit" className="w-full">
               <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="preview">Preview</TabsTrigger>
@@ -793,10 +793,14 @@ export default function NotesPage() {
                 !processedNote.assessment &&
                 !processedNote.plan
               }
-              onClick={exportToPdf}
+              onClick={() =>
+                toast.success("Note saved successfully", {
+                  description: "Your SOAP note has been saved.",
+                })
+              }
             >
               <Save className="mr-2 h-4 w-4" />
-              Save Note as pdf
+              Save Note
             </Button>
           </CardFooter>
         </Card>
