@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Analytics } from "@vercel/analytics/react"
+import { Analytics } from "@vercel/analytics/react";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 
@@ -23,8 +23,7 @@ export default function RootLayout({
   return (
     <html lang="en" data-theme="dark">
       <Analytics />
-      <body className={poppins.className}>
-        {children}</body>
+      <body className={poppins.className}>{children}</body>
     </html>
   );
 }
