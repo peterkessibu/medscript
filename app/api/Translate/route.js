@@ -1,13 +1,36 @@
 import { NextResponse } from "next/server";
 
+// Add an OPTIONS handler for CORS preflight requests
+export async function OPTIONS() {
+  return new NextResponse(null, {
+    status: 200,
+    headers: {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
+      "Access-Control-Max-Age": "86400",
+    },
+  });
+}
+
 export async function POST(request) {
   try {
+    // Add CORS headers to the POST response as well
+    const corsHeaders = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    };
+
     const groqApiKey = process.env.GROQ_API_KEY;
     if (!groqApiKey) {
       console.error("Missing GROQ_API_KEY environment variable");
       return NextResponse.json(
         { error: "API key configuration error" },
-        { status: 500 }
+        {
+          status: 500,
+          headers: corsHeaders,
+        },
       );
     }
 
@@ -17,7 +40,10 @@ export async function POST(request) {
     if (!text || !targetLanguage) {
       return NextResponse.json(
         { error: "Text and target language are required" },
-        { status: 400 }
+        {
+          status: 400,
+          headers: corsHeaders,
+        },
       );
     }
 
@@ -32,25 +58,28 @@ export async function POST(request) {
 
     Respond only with the translated, corrected text - no explanations or additional commentary.`;
 
-    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${groqApiKey}`
+    const response = await fetch(
+      "https://api.groq.com/openai/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${groqApiKey}`,
+        },
+        body: JSON.stringify({
+          model: "llama-3.3-70b-versatile",
+          messages: [
+            {
+              role: "user",
+              content: prompt,
+            },
+          ],
+          temperature: 0.2,
+          max_tokens: 4096,
+          top_p: 0.8,
+        }),
       },
-      body: JSON.stringify({
-        model: "llama-3.3-70b-versatile",
-        messages: [
-          {
-            role: "user",
-            content: prompt
-          }
-        ],
-        temperature: 0.2,
-        max_tokens: 4096,
-        top_p: 0.8
-      })
-    });
+    );
 
     if (!response.ok) {
       throw new Error(`Groq API error: ${response.statusText}`);
@@ -59,12 +88,19 @@ export async function POST(request) {
     const data = await response.json();
     const translatedText = data.choices[0]?.message?.content?.trim();
 
-    return NextResponse.json({ translatedText });
+    return NextResponse.json({ translatedText }, { headers: corsHeaders });
   } catch (error) {
     console.error("Translation error:", error);
     return NextResponse.json(
       { error: "Failed to translate text", details: error.message },
-      { status: 500 }
+      {
+        status: 500,
+        headers: {
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Methods": "POST, OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type, Authorization",
+        },
+      },
     );
   }
 }
