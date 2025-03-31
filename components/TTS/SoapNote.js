@@ -241,27 +241,36 @@ export default function NotesPage() {
 
   // Handle translation when enabled and text changes
   useEffect(() => {
-    if (translationEnabled && transcriptionText && targetLanguage) {
-      translateText(transcriptionText, targetLanguage).then((translated) => {
-        if (translated) {
-          setTranslatedText(translated);
-          // Automatically switch to translated view when translation completes
-          if (displayMode === "original") {
-            setDisplayMode("translated");
-          }
-        }
-      });
-    } else {
-      // Reset when translation is disabled
+    if (!translationEnabled || !targetLanguage) {
       setDisplayMode("original");
+      return;
     }
-  }, [
-    translationEnabled,
-    targetLanguage,
-    transcriptionText,
-    displayMode,
-    translateText,
-  ]);
+
+    const timeoutId = setTimeout(async () => {
+      if (transcriptionText.trim()) {
+        try {
+          setIsTranslating(true);
+          // Use axios.post like the /api/notes implementation.
+          const response = await axios.post("/api/translate", {
+            text: transcriptionText,
+            targetLanguage,
+          });
+          // Expect response.data.translatedText per your API.
+          setTranslatedText(response.data.translatedText);
+          setDisplayMode("translated"); // Automatically show translated view
+        } catch (error) {
+          console.error("Translation error:", error);
+          toast.error("Translation failed", {
+            description: "Please try again later.",
+          });
+        } finally {
+          setIsTranslating(false);
+        }
+      }
+    }, 1000); // 1-second debounce
+
+    return () => clearTimeout(timeoutId);
+  }, [transcriptionText, translationEnabled, targetLanguage]);
 
   useEffect(() => {
     if (
