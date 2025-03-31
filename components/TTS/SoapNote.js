@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -157,7 +157,7 @@ export default function NotesPage() {
           console.error("Error response status:", error.response.status);
           setProcessingError(
             error.response.data?.error ||
-              `Server error: ${error.response.status}`,
+            `Server error: ${error.response.status}`,
           );
         } else if (error.request) {
           // The request was made but no response was received
@@ -177,67 +177,6 @@ export default function NotesPage() {
 
     processData();
   }, [shouldProcess, transcriptionText]);
-
-  // Translation function wrapped in useCallback
-  const translateText = useCallback(async (text, targetLang) => {
-    if (!text || !text.trim()) return "";
-
-    try {
-      setIsTranslating(true);
-      const response = await axios.post("/api/translate", {
-        text,
-        targetLanguage: targetLang,
-      });
-      setIsTranslating(false);
-      return response.data.translatedText;
-    } catch (error) {
-      console.error("Translation error:", error);
-      setIsTranslating(false);
-      toast.error("Translation failed", {
-        description: "Please try again later.",
-      });
-    }
-  }, []);
-
-  // Add this function to translate SOAP sections, wrapped in useCallback
-  const translateSoapSections = useCallback(async () => {
-    if (!soapTranslationEnabled || !soapTargetLanguage) return;
-
-    setIsSoapTranslating(true);
-
-    try {
-      // Create array of promises to translate all sections in parallel
-      const translations = await Promise.all([
-        translateText(processedNote.subjective, soapTargetLanguage),
-        translateText(processedNote.objective, soapTargetLanguage),
-        translateText(processedNote.assessment, soapTargetLanguage),
-        translateText(processedNote.plan, soapTargetLanguage),
-      ]);
-
-      setTranslatedSoap({
-        subjective: translations[0],
-        objective: translations[1],
-        assessment: translations[2],
-        plan: translations[3],
-      });
-
-      // Switch to translated view automatically
-      setSoapDisplayMode("translated");
-    } catch (error) {
-      console.error("Error translating SOAP notes:", error);
-      toast.error("Failed to translate SOAP notes", {
-        description: "Please try again later",
-      });
-    } finally {
-      setIsSoapTranslating(false);
-    }
-  }, [
-    processedNote,
-    soapTranslationEnabled,
-    soapTargetLanguage,
-    translateText,
-    setSoapDisplayMode,
-  ]);
 
   // Handle translation when enabled and text changes
   useEffect(() => {
@@ -272,38 +211,92 @@ export default function NotesPage() {
     return () => clearTimeout(timeoutId);
   }, [transcriptionText, translationEnabled, targetLanguage]);
 
+  // Replace the existing SOAP translation logic with direct API calls
   useEffect(() => {
-    if (
-      soapTranslationEnabled &&
-      soapTargetLanguage &&
-      (processedNote.subjective ||
-        processedNote.objective ||
-        processedNote.assessment ||
-        processedNote.plan)
-    ) {
-      translateSoapSections();
+    if (!soapTranslationEnabled || !soapTargetLanguage) {
+      return;
     }
-  }, [
-    processedNote,
-    soapTranslationEnabled,
-    soapTargetLanguage,
-    translateSoapSections,
-  ]);
 
-  // Trigger translation when text changes, but with debounce
-  useEffect(() => {
-    if (!translationEnabled || !targetLanguage) return;
+    // Check if any SOAP sections exist to translate
+    if (!(processedNote.subjective ||
+      processedNote.objective ||
+      processedNote.assessment ||
+      processedNote.plan)) {
+      return;
+    }
 
-    const timeoutId = setTimeout(() => {
-      if (transcriptionText.trim()) {
-        translateText(transcriptionText, targetLanguage).then(
-          setTranslatedText,
-        );
+    const timeoutId = setTimeout(async () => {
+      try {
+        setIsSoapTranslating(true);
+
+        // Create array of promises for parallel translation
+        const promises = [];
+        const sections = [];
+
+        if (processedNote.subjective) {
+          promises.push(axios.post("/api/translate", {
+            text: processedNote.subjective,
+            targetLanguage: soapTargetLanguage
+          }));
+          sections.push("subjective");
+        }
+
+        if (processedNote.objective) {
+          promises.push(axios.post("/api/translate", {
+            text: processedNote.objective,
+            targetLanguage: soapTargetLanguage
+          }));
+          sections.push("objective");
+        }
+
+        if (processedNote.assessment) {
+          promises.push(axios.post("/api/translate", {
+            text: processedNote.assessment,
+            targetLanguage: soapTargetLanguage
+          }));
+          sections.push("assessment");
+        }
+
+        if (processedNote.plan) {
+          promises.push(axios.post("/api/translate", {
+            text: processedNote.plan,
+            targetLanguage: soapTargetLanguage
+          }));
+          sections.push("plan");
+        }
+
+        // Execute all translations
+        const results = await Promise.all(promises);
+
+        // Build the translated SOAP note
+        const translatedSoapData = {
+          subjective: "",
+          objective: "",
+          assessment: "",
+          plan: ""
+        };
+
+        // Map results back to the appropriate sections
+        results.forEach((response, index) => {
+          if (response.data && response.data.translatedText) {
+            translatedSoapData[sections[index]] = response.data.translatedText;
+          }
+        });
+
+        setTranslatedSoap(translatedSoapData);
+        setSoapDisplayMode("translated");
+      } catch (error) {
+        console.error("Error translating SOAP notes:", error);
+        toast.error("Failed to translate SOAP notes", {
+          description: "Please try again later"
+        });
+      } finally {
+        setIsSoapTranslating(false);
       }
-    }, 1000); // 1 second debounce
+    }, 1000); // 1-second debounce
 
     return () => clearTimeout(timeoutId);
-  }, [transcriptionText, translationEnabled, targetLanguage, translateText]);
+  }, [processedNote, soapTranslationEnabled, soapTargetLanguage]);
 
   const handleProcessClick = () => {
     setShouldProcess(true);
@@ -369,7 +362,10 @@ export default function NotesPage() {
                     checked={translationEnabled}
                     onCheckedChange={(checked) => {
                       setTranslationEnabled(checked);
-                      if (!checked) setDisplayMode("original");
+                      if (!checked) {
+                        setDisplayMode("original");
+                        setTranslatedText(""); // Clear translated text when toggled off
+                      }
                     }}
                   />
                   <Label
@@ -385,7 +381,14 @@ export default function NotesPage() {
                   <div className="flex items-center gap-2">
                     <Select
                       value={targetLanguage}
-                      onValueChange={setTargetLanguage}
+                      onValueChange={(value) => {
+                        setTargetLanguage(value);
+                        // Immediately trigger translation if there's text to translate
+                        if (translationEnabled && transcriptionText.trim()) {
+                          setDisplayMode("original"); // Reset to original while translating
+                          setIsTranslating(true);
+                        }
+                      }}
                     >
                       <SelectTrigger className="h-8 w-[110px] text-xs">
                         <SelectValue placeholder="Language" />
@@ -403,11 +406,10 @@ export default function NotesPage() {
                       <button
                         type="button"
                         onClick={() => setDisplayMode("original")}
-                        className={`px-2.5 py-1 text-xs ${
-                          displayMode === "original"
-                            ? "bg-primary text-primary-foreground"
-                            : "hover:bg-muted/50"
-                        }`}
+                        className={`px-2.5 py-1 text-xs ${displayMode === "original"
+                          ? "bg-primary text-primary-foreground"
+                          : "hover:bg-muted/50"
+                          }`}
                       >
                         Original
                       </button>
@@ -415,11 +417,10 @@ export default function NotesPage() {
                         type="button"
                         onClick={() => setDisplayMode("translated")}
                         disabled={isTranslating || !translatedText}
-                        className={`flex items-center px-2.5 py-1 text-xs ${
-                          displayMode === "translated"
-                            ? "bg-primary text-primary-foreground"
-                            : "hover:bg-muted/50"
-                        } ${isTranslating || !translatedText ? "cursor-not-allowed opacity-50" : ""}`}
+                        className={`flex items-center px-2.5 py-1 text-xs ${displayMode === "translated"
+                          ? "bg-primary text-primary-foreground"
+                          : "hover:bg-muted/50"
+                          } ${isTranslating || !translatedText ? "cursor-not-allowed opacity-50" : ""}`}
                       >
                         {isTranslating && (
                           <Loader2 className="mr-1 h-3 w-3 animate-spin" />
@@ -491,7 +492,15 @@ export default function NotesPage() {
                     checked={soapTranslationEnabled}
                     onCheckedChange={(checked) => {
                       setSoapTranslationEnabled(checked);
-                      if (!checked) setSoapDisplayMode("original");
+                      if (!checked) {
+                        setSoapDisplayMode("original");
+                        setTranslatedSoap({
+                          subjective: "",
+                          objective: "",
+                          assessment: "",
+                          plan: "",
+                        }); // Clear translated SOAP when toggled off
+                      }
                     }}
                   />
                   <Label
@@ -507,7 +516,18 @@ export default function NotesPage() {
                   <div className="flex items-center gap-2">
                     <Select
                       value={soapTargetLanguage}
-                      onValueChange={setSoapTargetLanguage}
+                      onValueChange={(value) => {
+                        setSoapTargetLanguage(value);
+                        // Immediately trigger translation if there's content to translate
+                        if (soapTranslationEnabled &&
+                          (processedNote.subjective ||
+                            processedNote.objective ||
+                            processedNote.assessment ||
+                            processedNote.plan)) {
+                          setSoapDisplayMode("original"); // Reset to original while translating
+                          setIsSoapTranslating(true);
+                        }
+                      }}
                     >
                       <SelectTrigger className="h-8 w-[110px] text-xs">
                         <SelectValue placeholder="Language" />
@@ -525,11 +545,10 @@ export default function NotesPage() {
                       <button
                         type="button"
                         onClick={() => setSoapDisplayMode("original")}
-                        className={`px-2.5 py-1 text-xs ${
-                          soapDisplayMode === "original"
-                            ? "bg-primary text-primary-foreground"
-                            : "hover:bg-muted/50"
-                        }`}
+                        className={`px-2.5 py-1 text-xs ${soapDisplayMode === "original"
+                          ? "bg-primary text-primary-foreground"
+                          : "hover:bg-muted/50"
+                          }`}
                       >
                         Original
                       </button>
@@ -543,11 +562,10 @@ export default function NotesPage() {
                             !translatedSoap.assessment &&
                             !translatedSoap.plan)
                         }
-                        className={`flex items-center px-2.5 py-1 text-xs ${
-                          soapDisplayMode === "translated"
-                            ? "bg-primary text-primary-foreground"
-                            : "hover:bg-muted/50"
-                        } ${isSoapTranslating || (!translatedSoap.subjective && !translatedSoap.objective && !translatedSoap.assessment && !translatedSoap.plan) ? "cursor-not-allowed opacity-50" : ""}`}
+                        className={`flex items-center px-2.5 py-1 text-xs ${soapDisplayMode === "translated"
+                          ? "bg-primary text-primary-foreground"
+                          : "hover:bg-muted/50"
+                          } ${isSoapTranslating || (!translatedSoap.subjective && !translatedSoap.objective && !translatedSoap.assessment && !translatedSoap.plan) ? "cursor-not-allowed opacity-50" : ""}`}
                       >
                         {isSoapTranslating && (
                           <Loader2 className="mr-1 h-3 w-3 animate-spin" />
@@ -671,7 +689,7 @@ export default function NotesPage() {
                     <h3 className="text-md font-bold">Subjective</h3>
                     <p className="whitespace-pre-line">
                       {(soapTranslationEnabled &&
-                      soapDisplayMode === "translated"
+                        soapDisplayMode === "translated"
                         ? translatedSoap.subjective
                         : processedNote.subjective) ||
                         "No subjective information recorded."}
@@ -682,7 +700,7 @@ export default function NotesPage() {
                     <h3 className="text-md font-bold">Objective</h3>
                     <p className="whitespace-pre-line">
                       {(soapTranslationEnabled &&
-                      soapDisplayMode === "translated"
+                        soapDisplayMode === "translated"
                         ? translatedSoap.objective
                         : processedNote.objective) ||
                         "No objective information recorded."}
@@ -693,7 +711,7 @@ export default function NotesPage() {
                     <h3 className="text-md font-bold">Assessment</h3>
                     <p className="whitespace-pre-line">
                       {(soapTranslationEnabled &&
-                      soapDisplayMode === "translated"
+                        soapDisplayMode === "translated"
                         ? translatedSoap.assessment
                         : processedNote.assessment) ||
                         "No assessment information recorded."}
@@ -704,7 +722,7 @@ export default function NotesPage() {
                     <h3 className="text-md font-bold">Plan</h3>
                     <p className="whitespace-pre-line">
                       {(soapTranslationEnabled &&
-                      soapDisplayMode === "translated"
+                        soapDisplayMode === "translated"
                         ? translatedSoap.plan
                         : processedNote.plan) ||
                         "No plan information recorded."}
@@ -716,9 +734,9 @@ export default function NotesPage() {
                 <div className="bg-muted/30 rounded-lg border p-4">
                   <h3 className="mb-4 text-lg font-bold">Clinical Summary</h3>
                   {!processedNote.subjective &&
-                  !processedNote.objective &&
-                  !processedNote.assessment &&
-                  !processedNote.plan ? (
+                    !processedNote.objective &&
+                    !processedNote.assessment &&
+                    !processedNote.plan ? (
                     <p className="text-muted-foreground italic">
                       Generate a note first to see a summary.
                     </p>
@@ -728,7 +746,7 @@ export default function NotesPage() {
                         <h4 className="font-medium">Key Findings:</h4>
                         <p className="text-sm">
                           {soapTranslationEnabled &&
-                          soapDisplayMode === "translated"
+                            soapDisplayMode === "translated"
                             ? translatedSoap.subjective
                               ? translatedSoap.subjective.split(".")[0] + "."
                               : "No subjective information recorded."
@@ -742,7 +760,7 @@ export default function NotesPage() {
                         <h4 className="font-medium">Main Assessment:</h4>
                         <p className="text-sm">
                           {soapTranslationEnabled &&
-                          soapDisplayMode === "translated"
+                            soapDisplayMode === "translated"
                             ? translatedSoap.assessment
                               ? translatedSoap.assessment.split(".")[0] + "."
                               : "No assessment recorded."
@@ -756,7 +774,7 @@ export default function NotesPage() {
                         <h4 className="font-medium">Primary Plan:</h4>
                         <p className="text-sm">
                           {soapTranslationEnabled &&
-                          soapDisplayMode === "translated"
+                            soapDisplayMode === "translated"
                             ? translatedSoap.plan
                               ? translatedSoap.plan.split(".")[0] + "."
                               : "No treatment plan recorded."
