@@ -190,27 +190,10 @@ export default function NotesPage() {
       setIsTranslating(true);
 
       try {
-        // Check if we're in production (deployed) environment
-        const isProduction =
-          typeof window !== 'undefined' &&
-          window.location.hostname !== 'localhost' &&
-          !window.location.hostname.includes('127.0.0.1');
-
-        let response;
-        if (isProduction) {
-          // For production/static deployment, use GET
-          const params = new URLSearchParams({
-            text: transcriptionText,
-            targetLanguage
-          });
-          response = await axios.get(`/api/translate?${params}`);
-        } else {
-          // For development, use POST
-          response = await axios.post("/api/translate", {
-            text: transcriptionText,
-            targetLanguage,
-          });
-        }
+        const response = await axios.post("/api/translate", {
+          text: transcriptionText,
+          targetLanguage,
+        });
 
         if (response.data && response.data.translatedText) {
           setTranslatedText(response.data.translatedText);
@@ -252,92 +235,47 @@ export default function NotesPage() {
       setIsSoapTranslating(true);
 
       try {
-        const isProduction =
-          typeof window !== 'undefined' &&
-          window.location.hostname !== 'localhost' &&
-          !window.location.hostname.includes('127.0.0.1');
-
         // Create array of promises for parallel translation
         const requests = [];
         const sections = [];
 
         if (processedNote.subjective) {
-          if (isProduction) {
-            const params = new URLSearchParams({
+          requests.push(
+            axios.post("/api/translate", {
               text: processedNote.subjective,
-              targetLanguage: soapTargetLanguage
-            });
-            requests.push(
-              axios.get(`/api/translate?${params}`)
-            );
-          } else {
-            requests.push(
-              axios.post("/api/translate", {
-                text: processedNote.subjective,
-                targetLanguage: soapTargetLanguage,
-              }),
-            );
-          }
+              targetLanguage: soapTargetLanguage,
+            }),
+          );
           sections.push("subjective");
         }
 
         if (processedNote.objective) {
-          if (isProduction) {
-            const params = new URLSearchParams({
+          requests.push(
+            axios.post("/api/translate", {
               text: processedNote.objective,
-              targetLanguage: soapTargetLanguage
-            });
-            requests.push(
-              axios.get(`/api/translate?${params}`)
-            );
-          } else {
-            requests.push(
-              axios.post("/api/translate", {
-                text: processedNote.objective,
-                targetLanguage: soapTargetLanguage,
-              }),
-            );
-          }
+              targetLanguage: soapTargetLanguage,
+            }),
+          );
           sections.push("objective");
         }
 
         if (processedNote.assessment) {
-          if (isProduction) {
-            const params = new URLSearchParams({
+          requests.push(
+            axios.post("/api/translate", {
               text: processedNote.assessment,
-              targetLanguage: soapTargetLanguage
-            });
-            requests.push(
-              axios.get(`/api/translate?${params}`)
-            );
-          } else {
-            requests.push(
-              axios.post("/api/translate", {
-                text: processedNote.assessment,
-                targetLanguage: soapTargetLanguage,
-              }),
-            );
-          }
+              targetLanguage: soapTargetLanguage,
+            }),
+          );
           sections.push("assessment");
         }
 
         if (processedNote.plan) {
-          if (isProduction) {
-            const params = new URLSearchParams({
+          requests.push(
+            axios.post("/api/translate", {
               text: processedNote.plan,
-              targetLanguage: soapTargetLanguage
-            });
-            requests.push(
-              axios.get(`/api/translate?${params}`)
-            );
-          } else {
-            requests.push(
-              axios.post("/api/translate", {
-                text: processedNote.plan,
-                targetLanguage: soapTargetLanguage,
-              }),
-            );
-          }
+              targetLanguage: soapTargetLanguage,
+            }),
+          );
           sections.push("plan");
         }
 
@@ -517,8 +455,8 @@ export default function NotesPage() {
                         type="button"
                         onClick={() => setDisplayMode("original")}
                         className={`px-2.5 py-1 text-xs ${displayMode === "original"
-                          ? "bg-primary text-primary-foreground"
-                          : "hover:bg-muted/50"
+                            ? "bg-primary text-primary-foreground"
+                            : "hover:bg-muted/50"
                           }`}
                       >
                         Original
@@ -528,8 +466,8 @@ export default function NotesPage() {
                         onClick={() => setDisplayMode("translated")}
                         disabled={isTranslating || !translatedText}
                         className={`flex items-center px-2.5 py-1 text-xs ${displayMode === "translated"
-                          ? "bg-primary text-primary-foreground"
-                          : "hover:bg-muted/50"
+                            ? "bg-primary text-primary-foreground"
+                            : "hover:bg-muted/50"
                           } ${isTranslating || !translatedText ? "cursor-not-allowed opacity-50" : ""}`}
                       >
                         {isTranslating && (
@@ -667,8 +605,8 @@ export default function NotesPage() {
                         type="button"
                         onClick={() => setSoapDisplayMode("original")}
                         className={`px-2.5 py-1 text-xs ${soapDisplayMode === "original"
-                          ? "bg-primary text-primary-foreground"
-                          : "hover:bg-muted/50"
+                            ? "bg-primary text-primary-foreground"
+                            : "hover:bg-muted/50"
                           }`}
                       >
                         Original
@@ -684,8 +622,8 @@ export default function NotesPage() {
                             !translatedSoap.plan)
                         }
                         className={`flex items-center px-2.5 py-1 text-xs ${soapDisplayMode === "translated"
-                          ? "bg-primary text-primary-foreground"
-                          : "hover:bg-muted/50"
+                            ? "bg-primary text-primary-foreground"
+                            : "hover:bg-muted/50"
                           } ${isSoapTranslating || (!translatedSoap.subjective && !translatedSoap.objective && !translatedSoap.assessment && !translatedSoap.plan) ? "cursor-not-allowed opacity-50" : ""}`}
                       >
                         {isSoapTranslating && (
