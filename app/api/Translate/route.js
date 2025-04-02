@@ -13,7 +13,7 @@ export async function POST(request) {
 
     // Parse the request body
     const { text, targetLanguage } = await request.json();
-    if (!text&& !targetLanguage) {
+    if (!text && !targetLanguage) {
       return NextResponse.json(
         { error: "Text and target language are required" },
         { status: 400 },
