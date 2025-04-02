@@ -1,6 +1,45 @@
 import { NextResponse } from "next/server";
 
+// Add GET handler for static exports
+export async function GET(request) {
+  const url = new URL(request.url);
+  const text = url.searchParams.get('text');
+  const targetLanguage = url.searchParams.get('targetLanguage');
+
+  if (!text || !targetLanguage) {
+    return NextResponse.json(
+      { error: "Text and target language are required" },
+      { status: 400 },
+    );
+  }
+
+  return handleTranslation(text, targetLanguage);
+}
+
 export async function POST(request) {
+  try {
+    // Parse the request body
+    const { text, targetLanguage } = await request.json();
+
+    if (!text || !targetLanguage) {
+      return NextResponse.json(
+        { error: "Text and target language are required" },
+        { status: 400 },
+      );
+    }
+
+    return handleTranslation(text, targetLanguage);
+  } catch (error) {
+    console.error("Error parsing request body:", error);
+    return NextResponse.json(
+      { error: "Failed to parse request body", details: error.message },
+      { status: 400 },
+    );
+  }
+}
+
+// Shared function to handle translation logic
+async function handleTranslation(text, targetLanguage) {
   try {
     const groqApiKey = process.env.GROQ_API_KEY;
     if (!groqApiKey) {
@@ -8,15 +47,6 @@ export async function POST(request) {
       return NextResponse.json(
         { error: "API key configuration error" },
         { status: 500 },
-      );
-    }
-
-    // Parse the request body
-    const { text, targetLanguage } = await request.json();
-    if (!text && !targetLanguage) {
-      return NextResponse.json(
-        { error: "Text and target language are required" },
-        { status: 400 },
       );
     }
 
