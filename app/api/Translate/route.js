@@ -2,15 +2,16 @@ import { NextResponse } from "next/server";
 
 // CORS headers to use in responses
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Requested-With',
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers":
+    "Content-Type, Authorization, X-Requested-With",
 };
 
 export async function POST(request) {
   try {
     // Check if it's a preflight request and handle accordingly
-    if (request.method === 'OPTIONS') {
+    if (request.method === "OPTIONS") {
       return handleOptions();
     }
 
@@ -21,8 +22,8 @@ export async function POST(request) {
         { error: "API key configuration error" },
         {
           status: 500,
-          headers: corsHeaders
-        }
+          headers: corsHeaders,
+        },
       );
     }
 
@@ -38,8 +39,8 @@ export async function POST(request) {
         { error: "Invalid request format" },
         {
           status: 400,
-          headers: corsHeaders
-        }
+          headers: corsHeaders,
+        },
       );
     }
 
@@ -48,8 +49,8 @@ export async function POST(request) {
         { error: "Text and target language are required" },
         {
           status: 400,
-          headers: corsHeaders
-        }
+          headers: corsHeaders,
+        },
       );
     }
 
@@ -79,7 +80,7 @@ Respond only with the translated, corrected text in valid JSON format as:
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${groqApiKey}`,
+            Authorization: `Bearer ${groqApiKey}`,
           },
           body: JSON.stringify({
             model: "llama-3.3-70b-versatile",
@@ -93,7 +94,7 @@ Respond only with the translated, corrected text in valid JSON format as:
             max_tokens: 4096,
             top_p: 0.8,
           }),
-        }
+        },
       );
     } catch (aiError) {
       console.error("Error sending request to Groq API:", aiError);
@@ -101,8 +102,8 @@ Respond only with the translated, corrected text in valid JSON format as:
         { error: `Error from Groq API: ${aiError.message}` },
         {
           status: 500,
-          headers: corsHeaders
-        }
+          headers: corsHeaders,
+        },
       );
     }
 
@@ -110,11 +111,13 @@ Respond only with the translated, corrected text in valid JSON format as:
       const errorText = await response.text().catch(() => "Unknown error");
       console.error(`Groq API error (${response.status}): ${errorText}`);
       return NextResponse.json(
-        { error: `Groq API error: ${response.status} - ${response.statusText}` },
+        {
+          error: `Groq API error: ${response.status} - ${response.statusText}`,
+        },
         {
           status: 502, // Gateway error
-          headers: corsHeaders
-        }
+          headers: corsHeaders,
+        },
       );
     }
 
@@ -140,23 +143,20 @@ Respond only with the translated, corrected text in valid JSON format as:
         },
         {
           status: 500,
-          headers: corsHeaders
-        }
+          headers: corsHeaders,
+        },
       );
     }
 
-    return NextResponse.json(
-      { translatedText },
-      { headers: corsHeaders }
-    );
+    return NextResponse.json({ translatedText }, { headers: corsHeaders });
   } catch (error) {
     console.error("Translation error:", error);
     return NextResponse.json(
       { error: "Failed to translate text", details: error.message },
       {
         status: 500,
-        headers: corsHeaders
-      }
+        headers: corsHeaders,
+      },
     );
   }
 }
@@ -170,7 +170,7 @@ function handleOptions() {
     status: 204,
     headers: {
       ...corsHeaders,
-      'Allow': 'POST, OPTIONS',
+      Allow: "POST, OPTIONS",
     },
   });
 }

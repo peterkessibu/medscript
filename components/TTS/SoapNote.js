@@ -88,7 +88,7 @@ export default function NotesPage() {
   const languages = [
     { code: "en-US", name: "English" },
     { code: "es-ES", name: "Spanish" },
-    { code: "fr-FR", name: "German" },
+    { code: "fr-FR", name: "French" },
     { code: "de-DE", name: "German" },
   ];
 
@@ -232,16 +232,18 @@ export default function NotesPage() {
 
     try {
       setIsTranslating(true);
-      const response = await axios.post("/api/translate", {
-        text,
-        targetLanguage: targetLang,
-      }, 
-      {
-        headers: {
-          'content-Type': 'application/json'
-        }
-      }
-    );
+      const response = await axios.post(
+        "/api/translate",
+        {
+          text,
+          targetLanguage: targetLang,
+        },
+        {
+          headers: {
+            "content-Type": "application/json",
+          },
+        },
+      );
       setIsTranslating(false);
       return response.data.translatedText;
     } catch (error) {

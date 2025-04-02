@@ -3,10 +3,26 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Menu, X, Stethoscope } from "lucide-react";
+import { Menu, X, Stethoscope, User } from "lucide-react";
+import { useAuth } from "@/hooks/use-Auth";
+import {
+  LoginLink,
+  RegisterLink,
+  LogoutLink,
+} from "@kinde-oss/kinde-auth-nextjs/components";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { usePathname } from "next/navigation";
 
 export default function Header() {
+  const { isAuthenticated, formattedName } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const isOnDashboard = pathname === "/dashboard"; 
 
   return (
     <>
@@ -23,45 +39,62 @@ export default function Header() {
 
           {/* Desktop Navigation */}
           <nav className="hidden items-center gap-6 md:flex">
-            <Link href="/" className="hover:text-primary text-sm font-medium">
-              Home
-            </Link>
-            <Link
-              href="#features"
-              className="hover:text-primary text-sm font-medium"
-            >
-              Features
-            </Link>
-            <Link
-              href="#pricing"
-              className="hover:text-primary text-sm font-medium"
-            >
-              Pricing
-            </Link>
-            <Link
-              href="#about"
-              className="hover:text-primary text-sm font-medium"
-            >
-              About Us
-            </Link>
-            <Link
-              href="#contact"
-              className="hover:text-primary text-sm font-medium"
-            >
-              Contact
-            </Link>
-            <Link
-              href="/login"
-              className="hover:text-primary text-sm font-medium"
-            >
-              Log In
-            </Link>
-            <Link
-              href="/signin"
-              className="hover:text-primary text-sm font-medium"
-            >
-              Sign Up
-            </Link>
+            {isAuthenticated ? (
+              isOnDashboard ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      className="relative h-8 w-8 rounded-full"
+                    >
+                      <User className="h-4 w-4" />
+                      <span className="sr-only">Open user menu</span>
+                    </Button>
+                  </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-64 p-3">
+                    <DropdownMenuItem asChild>
+                      <Link href="/" className="w-full">
+                      Home
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="#features" className="w-full">
+                      Features
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="#pricing" className="w-full">
+                      Pricing
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/settings" className="w-full">
+                      Settings
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <LogoutLink className="w-full text-red-500">Log out</LogoutLink>
+                    </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <>
+                  <span className="text-sm font-medium">{formattedName}</span>
+                  <span className="hover:text-primary text-sm font-medium">
+                    <LogoutLink>Log out</LogoutLink>
+                  </span>
+                </>
+              )
+            ) : (
+              <>
+                <span className="hover:text-primary text-sm font-medium">
+                  <LoginLink>Login</LoginLink>
+                </span>
+                <span className="hover:text-primary text-sm font-medium">
+                  <RegisterLink>Sign Up</RegisterLink>
+                </span>
+              </>
+            )}
           </nav>
 
           {/* Mobile Menu Button */}
@@ -109,27 +142,29 @@ export default function Header() {
                   >
                     About Us
                   </Link>
-                  <Link
-                    href="#contact"
-                    className="hover:bg-muted block px-4 py-3 text-sm transition-colors"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    Contact
-                  </Link>
-                  <Link
-                    href="/login"
-                    className="hover:bg-muted block px-4 py-3 text-sm transition-colors"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    Login
-                  </Link>
-                  <Link
-                    href="/signup"
-                    className="hover:bg-muted block px-4 py-3 text-sm transition-colors"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    Sign Up
-                  </Link>
+                  {isAuthenticated ? (
+                    <>
+                      <Link
+                        href="/settings"
+                        className="hover:bg-muted block px-4 py-3 text-sm transition-colors"
+                        onClick={() => setIsMenuOpen(false)}
+                      >
+                        Settings
+                      </Link>
+                      <span className="hover:bg-muted block px-4 py-3 text-sm transition-colors">
+                        <LogoutLink>Log out</LogoutLink>
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="hover:text-primary text-sm font-medium">
+                        <LoginLink>Login</LoginLink>
+                      </span>
+                      <span className="hover:text-primary text-sm font-medium">
+                        <RegisterLink>Sign Up</RegisterLink>
+                      </span>
+                    </>
+                  )}
                 </div>
               </div>
             )}

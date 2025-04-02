@@ -1,9 +1,11 @@
 "use client";
 import { motion } from "framer-motion";
 import Image from "next/image";
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ChevronRight, CheckCheck } from "lucide-react";
+import {
+  LoginLink,
+} from "@kinde-oss/kinde-auth-nextjs/components";
 
 const Hero = () => {
   return (
@@ -73,15 +75,15 @@ const Hero = () => {
               transition={{ duration: 0.8, delay: 0.4 }}
               className="mt-8 flex flex-col space-y-4 sm:flex-row sm:space-y-0 sm:space-x-4"
             >
-              <Link href="/dashboard">
+              <div>
                 <Button
                   size="lg"
                   className="group cursor-pointer bg-blue-600 text-white transition-transform hover:scale-105 hover:bg-blue-700 active:scale-95"
                 >
-                  Start Free Trial
+                  <LoginLink>Start Free Trial</LoginLink>
                   <ChevronRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Button>
-              </Link>
+              </div>
             </motion.div>
           </div>
 
