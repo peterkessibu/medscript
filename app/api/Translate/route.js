@@ -2,26 +2,24 @@ import { NextResponse } from "next/server";
 
 export async function POST(request) {
   try {
-    // Validate API key configuration
     const groqApiKey = process.env.GROQ_API_KEY;
     if (!groqApiKey) {
       console.error("Missing GROQ_API_KEY environment variable");
       return NextResponse.json(
         { error: "API key configuration error" },
-        { status: 500 }
+        { status: 500 },
       );
     }
 
     // Parse the request body
     const { text, targetLanguage } = await request.json();
-    if (!text || !targetLanguage) {
+    if (!text&& !targetLanguage) {
       return NextResponse.json(
         { error: "Text and target language are required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
-    // Construct the dynamic prompt similar to the other routes
     const prompt = `
 You're processing a speech-to-text transcription that may contain errors,
 filler words, or lack proper structure. First, correct any grammatical errors,
@@ -42,30 +40,33 @@ Respond only with the translated, corrected text in valid JSON format as:
     // Send the request to the external API with proper error handling
     let response;
     try {
-      response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${groqApiKey}`,
+      response = await fetch(
+        "https://api.groq.com/openai/v1/chat/completions",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${groqApiKey}`,
+          },
+          body: JSON.stringify({
+            model: "llama-3.3-70b-versatile",
+            messages: [
+              {
+                role: "user",
+                content: prompt,
+              },
+            ],
+            temperature: 1,
+            max_tokens: 4096,
+            top_p: 0.8,
+          }),
         },
-        body: JSON.stringify({
-          model: "llama-3.3-70b-versatile",
-          messages: [
-            {
-              role: "user",
-              content: prompt,
-            },
-          ],
-          temperature: 0.2,
-          max_tokens: 4096,
-          top_p: 0.8,
-        }),
-      });
+      );
     } catch (aiError) {
       console.error("Error sending request to Groq API:", aiError);
       return NextResponse.json(
         { error: `Error from Groq API: ${aiError.message}` },
-        { status: 500 }
+        { status: 500 },
       );
     }
 
@@ -93,7 +94,7 @@ Respond only with the translated, corrected text in valid JSON format as:
           error: "Could not parse translation result",
           details: parseError.message,
         },
-        { status: 500 }
+        { status: 500 },
       );
     }
 
@@ -102,7 +103,7 @@ Respond only with the translated, corrected text in valid JSON format as:
     console.error("Translation error:", error);
     return NextResponse.json(
       { error: "Failed to translate text", details: error.message },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

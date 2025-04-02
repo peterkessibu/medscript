@@ -1,6 +1,6 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import LanguageSelector from "./LanguageSelector";
 import {
@@ -390,7 +390,6 @@ export default function SpeechToTextPage() {
       <Toaster richColors position="bottom-right" />
       <Card>
         <CardHeader className="flex flex-col items-center justify-center space-y-4">
-          <CardTitle>Translation Settings</CardTitle>
           <div className="w-full md:w-1/2">
             <LanguageSelector
               sourceLanguage={sourceLanguage}
