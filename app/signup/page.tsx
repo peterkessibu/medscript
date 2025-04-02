@@ -1,7 +1,11 @@
+"use client";
+
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useState, useEffect } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -22,6 +26,49 @@ import Header from "@/components/header";
 import Footer from "@/components/footer";
 
 export default function SignUpPage() {
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [strength, setStrength] = useState({
+    score: 0,
+    hasMinLength: false,
+    hasUppercase: false,
+    hasLowercase: false,
+    hasNumber: false,
+    hasSpecial: false,
+  });
+
+  // Password strength checker
+  useEffect(() => {
+    const newStrength = {
+      hasMinLength: password.length >= 8,
+      hasUppercase: /[A-Z]/.test(password),
+      hasLowercase: /[a-z]/.test(password),
+      hasNumber: /[0-9]/.test(password),
+      hasSpecial: /[^A-Za-z0-9]/.test(password),
+      score: 0,
+    };
+
+    // Calculate score (0-5)
+    newStrength.score = Object.values(newStrength).filter(Boolean).length - 1;
+    setStrength(newStrength);
+  }, [password]);
+
+  // Get color based on strength
+  const getStrengthColor = () => {
+    if (password.length === 0) return "bg-muted";
+    if (strength.score < 2) return "bg-red-500";
+    if (strength.score < 4) return "bg-yellow-500";
+    return "bg-green-500";
+  };
+
+  // Get feedback text
+  const getStrengthText = () => {
+    if (password.length === 0) return "";
+    if (strength.score < 2) return "Weak password";
+    if (strength.score < 4) return "Moderate password";
+    return "Strong password";
+  };
+
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
@@ -49,13 +96,83 @@ export default function SignUpPage() {
 
             <div className="grid gap-2">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" />
-              <div className="bg-muted h-1 w-full overflow-hidden rounded-full">
-                <div className="bg-primary h-full w-1/3" />
+              <div className="relative">
+                <Input
+                  id="password"
+                  name="password"
+                  title="Password"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="new-password"
+                  className="pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
               </div>
-              <p className="text-muted-foreground text-xs">
-                Use 8+ characters with a mix of letters, numbers & symbols
-              </p>
+              <div className="bg-muted h-1 w-full overflow-hidden rounded-full">
+                <div
+                  className={`h-full transition-all duration-300 ${getStrengthColor()}`}
+                  style={{ width: `${(strength.score / 5) * 100}%` }}
+                />
+              </div>
+              <div className="flex justify-between">
+                <p
+                  className={`text-xs ${getStrengthColor().replace("bg-", "text-")}`}
+                >
+                  {getStrengthText()}
+                </p>
+                <p className="text-muted-foreground text-xs">
+                  {strength.score}/5
+                </p>
+              </div>
+              <div className="text-muted-foreground space-y-1 text-xs">
+                <p
+                  className={
+                    strength.hasMinLength ? "text-green-500" : "text-red-500"
+                  }
+                >
+                  ✓ 8+ characters
+                </p>
+                <p
+                  className={
+                    strength.hasUppercase ? "text-green-500" : "text-red-500"
+                  }
+                >
+                  ✓ Uppercase letter (A-Z)
+                </p>
+                <p
+                  className={
+                    strength.hasLowercase ? "text-green-500" : "text-red-500"
+                  }
+                >
+                  ✓ Lowercase letter (a-z)
+                </p>
+                <p
+                  className={
+                    strength.hasNumber ? "text-green-500" : "text-red-500"
+                  }
+                >
+                  ✓ Number (0-9)
+                </p>
+                <p
+                  className={
+                    strength.hasSpecial ? "text-green-500" : "text-red-500"
+                  }
+                >
+                  ✓ Special character (!@#$%^&*)
+                </p>
+              </div>
             </div>
 
             <div className="grid gap-2">

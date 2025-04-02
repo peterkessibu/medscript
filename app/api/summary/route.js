@@ -1,60 +1,121 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { NextResponse } from "next/server";
 
-// Initialize the Google Generative AI with your API key
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 export async function POST(req) {
   try {
-    // Parse the request body
-    const { text } = await req.json();
+    // Parse request body
+    const { transcriptionText } = await req.json();
 
-    if (!text || typeof text !== "string") {
+    if (!transcriptionText || transcriptionText.trim() === "") {
       return NextResponse.json(
-        { error: "Valid text input is required" },
+        { error: "Transcription text is required" },
         { status: 400 },
       );
     }
 
-    // Basic preprocessing to remove obvious repetition patterns
-    let preprocessedText = text
-      .replace(/(\b\w+\b)(\s+\1\b)+/g, "$1") // Remove immediately repeated words
-      .replace(/(\.\s*){2,}/g, ".") // Remove repeated periods
-      .trim();
+    // Configure model for optimal JSON generation
+    const model = genAI.getGenerativeModel({
+      model: "gemini-2.0-flash-lite",
+      generationConfig: {
+        temperature: 0.7,
+        topP: 0.95,
+        maxOutputTokens: 2048,
+      },
+    });
 
-    // Instantiate the model
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash-8b" });
-
-    // Create prompt for text processing
+    // Clear prompt focused on raw transcription analysis
     const prompt = `
-      You are a medical transcription assistant. Clean up and format the following speech-to-text transcription:
-      1. Remove any repeated phrases or sentences
-      2. Fix grammar and punctuation
-      3. Format into coherent paragraphs
-      4. Preserve all medical terminology exactly
-      5. Do NOT add any information that isn't in the original text
-      6. Maintain the original meaning and content
-      
-      Here is the transcription to clean up:
-      "${preprocessedText}"
-    `;
+You are an expert medical assistant analyzing a clinical conversation transcript.
+
+TRANSCRIPT:
+${transcriptionText}
+
+Extract the key clinical information and generate a concise clinical summary with EXACTLY these three components:
+1. Key Findings: Identify and summarize the main symptoms, complaints, and examination findings (1-2 sentences)
+2. Main Assessment: Extract the primary diagnosis or clinical impression (1 sentence)
+3. Primary Plan: Identify the main treatment approach or next steps (1 sentence)
+
+YOUR OUTPUT MUST BE IN THIS EXACT JSON FORMAT:
+{
+  "keyFindings": "Patient's key symptoms and examination findings",
+  "mainAssessment": "Primary diagnosis",
+  "primaryPlan": "Main treatment approach"
+}
+
+Do not include ANY text outside this JSON structure.
+`;
+
+    console.log("Sending transcription for summary generation...");
 
     // Generate content with Gemini
     const result = await model.generateContent(prompt);
     const response = await result.response;
-    const processedText = response.text();
+    const summaryText = response.text();
 
-    // Return the processed text
-    return NextResponse.json({ processedText });
+    console.log("Raw summary response:", summaryText);
+
+    // Attempt to parse the AI response as JSON
+    try {
+      // First try direct parsing
+      try {
+        const parsedSummary = JSON.parse(summaryText);
+        return NextResponse.json({
+          keyFindings:
+            parsedSummary.keyFindings || "Key findings not identified.",
+          mainAssessment:
+            parsedSummary.mainAssessment || "Assessment not identified.",
+          primaryPlan: parsedSummary.primaryPlan || "Plan not identified.",
+        });
+      } catch (parseError) {
+        console.error("Direct JSON parsing failed:", parseError);
+
+        // If direct parsing fails, try extracting JSON from the text
+        const jsonMatch = summaryText.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          try {
+            const extractedJson = jsonMatch[0];
+            const parsedSummary = JSON.parse(extractedJson);
+            return NextResponse.json({
+              keyFindings:
+                parsedSummary.keyFindings || "Key findings not identified.",
+              mainAssessment:
+                parsedSummary.mainAssessment || "Assessment not identified.",
+              primaryPlan: parsedSummary.primaryPlan || "Plan not identified.",
+            });
+          } catch {
+            throw new Error("Failed to extract valid JSON");
+          }
+        } else {
+          throw new Error("No JSON structure found in response");
+        }
+      }
+    } catch (error) {
+      console.error(
+        "Failed to parse AI response:",
+        error,
+        "Raw response:",
+        summaryText,
+      );
+
+      // Return a structured error response that the frontend can handle
+      return NextResponse.json({
+        keyFindings:
+          "Summary generation encountered an issue. Please try again.",
+        mainAssessment: "Assessment summary not available.",
+        primaryPlan: "Treatment plan summary not available.",
+      });
+    }
   } catch (error) {
-    console.error("Error processing text:", error);
+    console.error("Error generating summary:", error);
 
-    return NextResponse.json(
-      {
-        error: "Failed to process text",
-        details: error.message || "Unknown error",
-      },
-      { status: 500 },
-    );
+    // Always return a valid response object to avoid frontend errors
+    return NextResponse.json({
+      keyFindings: "Summary generation failed. Please try again later.",
+      mainAssessment: "Assessment summary unavailable due to processing error.",
+      primaryPlan:
+        "Treatment plan summary unavailable due to processing error.",
+    });
   }
 }

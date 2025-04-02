@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Search, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/use-Auth";
 
 // Extend the Window interface
 declare global {
@@ -29,6 +30,7 @@ import SpeechToTextPage from "@/components/TTS/SpeechToText";
 export function DashboardPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("text-to-speech");
+  const { formattedName, isLoading } = useAuth();
 
   useEffect(() => {
     window.setActiveTab = setActiveTab;
@@ -101,7 +103,9 @@ export function DashboardPage() {
                     <div className="flex flex-col gap-6">
                       <div className="flex items-center justify-between">
                         <h1 className="text-2xl font-bold tracking-tight">
-                          Welcome, Dr. Smith
+                          {isLoading
+                            ? "Welcome..."
+                            : `Welcome, ${formattedName}`}
                         </h1>
                       </div>
 
