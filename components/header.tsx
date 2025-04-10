@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Menu, X, Stethoscope, User } from "lucide-react";
 import { useAuth } from "@/hooks/use-Auth";
 import {
-  LoginLink,
-  RegisterLink,
+  // LoginLink,
+  // RegisterLink,
   LogoutLink,
 } from "@kinde-oss/kinde-auth-nextjs/components";
 import {
@@ -88,10 +88,10 @@ export default function Header() {
             ) : (
               <>
                 <span className="hover:text-primary text-sm font-medium">
-                  <LoginLink>Login</LoginLink>
+                  <Link href="/login" className="text-sm font-medium">Login</Link>
                 </span>
                 <span className="hover:text-primary text-sm font-medium">
-                  <RegisterLink>Sign Up</RegisterLink>
+                  <Link href="/signup" className="text-sm font-medium">Sign Up</Link>
                 </span>
               </>
             )}
@@ -158,10 +158,10 @@ export default function Header() {
                   ) : (
                     <>
                       <span className="hover:text-primary text-sm font-medium">
-                        <LoginLink>Login</LoginLink>
+                        <Link href="/login">Login</Link>
                       </span>
                       <span className="hover:text-primary text-sm font-medium">
-                        <RegisterLink>Sign Up</RegisterLink>
+                        <Link href="/signup">Sign Up</Link>
                       </span>
                     </>
                   )}
