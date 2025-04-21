@@ -24,7 +24,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ActivityFeed } from "@/components/dashboard/activity-feed";
 import { QuickStats } from "@/components/dashboard/quick-stats";
 import { AppointmentsCalendar } from "@/components/dashboard/appointments-calendar";
-import SoapNoteDisplay from "@/components/TTS/SoapNote";
+import SoapNoteDisplay from "@/components/TTS/SoapNoteGenerator";
 import SpeechToTextPage from "@/components/TTS/SpeechToText";
 
 export function DashboardPage() {
