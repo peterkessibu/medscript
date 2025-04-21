@@ -1,15 +1,10 @@
-// File: app/api/translate/route.ts
-
 import { NextResponse } from "next/server";
-
-// --- Interfaces for Type Safety ---
 
 interface TranslateRequestBody {
   text?: string;
   targetLanguage?: string;
 }
 
-// Simplified interface for the expected Groq response structure
 interface GroqChoice {
   message?: {
     content?: string;
@@ -23,18 +18,14 @@ interface GroqChatCompletionResponse {
 interface ParsedGroqResponse {
   translatedText?: string;
 }
-
-// --- CORS Headers ---
-// IMPORTANT: For production, replace "*" with your specific frontend domain
-// e.g., "https://your-medscript-app.com"
 const allowedOrigin =
   process.env.NODE_ENV === "production"
-    ? "https://medi-script-one.vercel.app/" // Replace with your actual domain in production
-    : "*"; // Allow all for development
+    ? "https://medi-script-one.vercel.app/" 
+    : "*"; 
 
 const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": allowedOrigin,
-  "Access-Control-Allow-Methods": "POST, OPTIONS", // Only allow POST and OPTIONS
+  "Access-Control-Allow-Methods": "POST, OPTIONS", 
   "Access-Control-Allow-Headers":
     "Content-Type, Authorization, X-Requested-With",
 };
@@ -128,7 +119,7 @@ Do not include any explanations, apologies, or introductory/concluding remarks o
           error: "Failed to connect to translation service",
           details: (fetchError as Error).message,
         },
-        { status: 503, headers: corsHeaders } // Service Unavailable
+        { status: 503, headers: corsHeaders } 
       );
     }
 
@@ -141,7 +132,7 @@ Do not include any explanations, apologies, or introductory/concluding remarks o
           error: `Translation service error: ${groqResponse.status} ${groqResponse.statusText}`,
           details: errorText,
         },
-        { status: 502, headers: corsHeaders } // Bad Gateway
+        { status: 502, headers: corsHeaders } 
       );
     }
 
@@ -153,7 +144,7 @@ Do not include any explanations, apologies, or introductory/concluding remarks o
       console.error("Error parsing JSON response from Groq API:", jsonError);
       return NextResponse.json(
         { error: "Invalid response format from translation service" },
-        { status: 502, headers: corsHeaders } // Bad Gateway
+        { status: 502, headers: corsHeaders } 
       );
     }
 
@@ -216,22 +207,19 @@ export async function OPTIONS(): Promise<NextResponse> {
     status: 204, // No Content
     headers: {
       ...corsHeaders,
-      Allow: "POST, OPTIONS", // Explicitly state allowed methods
+      Allow: "POST, OPTIONS",
     },
   });
 }
 
-/**
- * Handles GET requests, explicitly disallowing them.
- */
 export async function GET(): Promise<NextResponse> {
   return NextResponse.json(
     { error: "Method Not Allowed" },
     {
       status: 405,
       headers: {
-        ...corsHeaders, // Include CORS headers even for errors
-        Allow: "POST, OPTIONS", // Indicate allowed methods
+        ...corsHeaders, 
+        Allow: "POST, OPTIONS",
       },
     }
   );
