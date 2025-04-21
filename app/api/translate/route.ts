@@ -18,22 +18,21 @@ interface GroqChoice {
 
 interface GroqChatCompletionResponse {
   choices?: GroqChoice[];
-  // Add other potential fields if needed
 }
 
 interface ParsedGroqResponse {
-    translatedText?: string;
+  translatedText?: string;
 }
-
 
 // --- CORS Headers ---
 // IMPORTANT: For production, replace "*" with your specific frontend domain
 // e.g., "https://your-medscript-app.com"
-const allowedOrigin = process.env.NODE_ENV === 'production'
-  ? 'https://medi-script-one.vercel.app/' // Replace with your actual domain in production
-  : '*'; // Allow all for development
+const allowedOrigin =
+  process.env.NODE_ENV === "production"
+    ? "https://medi-script-one.vercel.app/" // Replace with your actual domain in production
+    : "*"; // Allow all for development
 
-const corsHeaders = {
+const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": allowedOrigin,
   "Access-Control-Allow-Methods": "POST, OPTIONS", // Only allow POST and OPTIONS
   "Access-Control-Allow-Headers":
@@ -47,8 +46,6 @@ const corsHeaders = {
  */
 export async function POST(request: Request): Promise<NextResponse> {
   try {
-    // Note: OPTIONS check is handled by the dedicated OPTIONS function in App Router
-
     const groqApiKey = process.env.GROQ_API_KEY;
     if (!groqApiKey) {
       console.error("Missing GROQ_API_KEY environment variable");
@@ -100,7 +97,9 @@ Respond ONLY with the final translated text within a valid JSON object, like thi
 Do not include any explanations, apologies, or introductory/concluding remarks outside the JSON structure.
 `;
 
-    console.log(`Sending translation request to Groq API for language: ${targetLanguage}`);
+    console.log(
+      `Sending translation request to Groq API for language: ${targetLanguage}`
+    );
 
     // Send the request to the Groq API
     let groqResponse: Response;
@@ -116,8 +115,8 @@ Do not include any explanations, apologies, or introductory/concluding remarks o
           body: JSON.stringify({
             model: "llama3-70b-8192",
             messages: [{ role: "user", content: prompt }],
-            temperature: 0.2, 
-            max_tokens: 4096, 
+            temperature: 0.2,
+            max_tokens: 4096,
             top_p: 0.8,
           }),
         }
@@ -125,7 +124,10 @@ Do not include any explanations, apologies, or introductory/concluding remarks o
     } catch (fetchError) {
       console.error("Network error sending request to Groq API:", fetchError);
       return NextResponse.json(
-        { error: "Failed to connect to translation service", details: fetchError.message },
+        {
+          error: "Failed to connect to translation service",
+          details: (fetchError as Error).message,
+        },
         { status: 503, headers: corsHeaders } // Service Unavailable
       );
     }
@@ -137,7 +139,7 @@ Do not include any explanations, apologies, or introductory/concluding remarks o
       return NextResponse.json(
         {
           error: `Translation service error: ${groqResponse.status} ${groqResponse.statusText}`,
-          details: errorText, // Provide details if possible
+          details: errorText,
         },
         { status: 502, headers: corsHeaders } // Bad Gateway
       );
@@ -146,15 +148,14 @@ Do not include any explanations, apologies, or introductory/concluding remarks o
     // Parse the successful Groq response
     let groqData: GroqChatCompletionResponse;
     try {
-        groqData = await groqResponse.json();
+      groqData = await groqResponse.json();
     } catch (jsonError) {
-        console.error("Error parsing JSON response from Groq API:", jsonError);
-        return NextResponse.json(
-            { error: "Invalid response format from translation service" },
-            { status: 502, headers: corsHeaders } // Bad Gateway
-        );
+      console.error("Error parsing JSON response from Groq API:", jsonError);
+      return NextResponse.json(
+        { error: "Invalid response format from translation service" },
+        { status: 502, headers: corsHeaders } // Bad Gateway
+      );
     }
-
 
     // Extract and parse the translated text from the response content
     let translatedText: string | undefined;
@@ -164,30 +165,30 @@ Do not include any explanations, apologies, or introductory/concluding remarks o
         throw new Error("No content found in Groq response choices.");
       }
 
-      // Attempt to find and parse JSON within the content (robust approach)
+      // Attempt to find and parse JSON within the content
       const jsonMatch = responseContent.match(/\{[\s\S]*\}/);
       if (!jsonMatch || !jsonMatch[0]) {
-         // Fallback: Maybe the LLM *did* return only the text? Less ideal.
-         // Or maybe it failed the instruction entirely.
-         console.warn("No JSON object found in Groq response content. Content:", responseContent);
-         // If you expect *only* the text sometimes, you might use responseContent directly here.
-         // For now, we'll treat it as an error if JSON isn't found as per the prompt.
-         throw new Error("Expected JSON object not found in response content.");
+        console.warn(
+          "No JSON object found in Groq response content. Content:",
+          responseContent
+        );
+        throw new Error("Expected JSON object not found in response content.");
       }
 
       const parsedResponse: ParsedGroqResponse = JSON.parse(jsonMatch[0]);
       translatedText = parsedResponse.translatedText;
 
-      if (typeof translatedText !== 'string') {
-          throw new Error("Parsed JSON does not contain a valid 'translatedText' string.");
+      if (typeof translatedText !== "string") {
+        throw new Error(
+          "Parsed JSON does not contain a valid 'translatedText' string."
+        );
       }
-
     } catch (parseError) {
       console.error("Error processing Groq response content:", parseError);
       return NextResponse.json(
         {
           error: "Could not extract translation from service response",
-          details: parseError.message,
+          details: (parseError as Error).message,
         },
         { status: 500, headers: corsHeaders }
       );
@@ -195,12 +196,13 @@ Do not include any explanations, apologies, or introductory/concluding remarks o
 
     // Return the successful translation
     return NextResponse.json({ translatedText }, { headers: corsHeaders });
-
   } catch (error) {
-    // Catch-all for unexpected errors
     console.error("Unexpected error in /api/translate:", error);
     return NextResponse.json(
-      { error: "An internal server error occurred", details: error.message },
+      {
+        error: "An internal server error occurred",
+        details: (error as Error).message,
+      },
       { status: 500, headers: corsHeaders }
     );
   }
@@ -214,7 +216,7 @@ export async function OPTIONS(): Promise<NextResponse> {
     status: 204, // No Content
     headers: {
       ...corsHeaders,
-      "Allow": "POST, OPTIONS", // Explicitly state allowed methods
+      Allow: "POST, OPTIONS", // Explicitly state allowed methods
     },
   });
 }
@@ -229,7 +231,7 @@ export async function GET(): Promise<NextResponse> {
       status: 405,
       headers: {
         ...corsHeaders, // Include CORS headers even for errors
-        "Allow": "POST, OPTIONS", // Indicate allowed methods
+        Allow: "POST, OPTIONS", // Indicate allowed methods
       },
     }
   );
