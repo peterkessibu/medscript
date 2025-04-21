@@ -22,7 +22,7 @@ export default function Header() {
   const { isAuthenticated, formattedName } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
-  const isOnDashboard = pathname === "/dashboard"; 
+  const isOnDashboard = pathname === "/dashboard";
 
   return (
     <>
@@ -51,31 +51,33 @@ export default function Header() {
                       <span className="sr-only">Open user menu</span>
                     </Button>
                   </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-64 p-3">
+                  <DropdownMenuContent align="end" className="w-64 p-3">
                     <DropdownMenuItem asChild>
                       <Link href="/" className="w-full">
-                      Home
+                        Home
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
                       <Link href="#features" className="w-full">
-                      Features
+                        Features
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
                       <Link href="#pricing" className="w-full">
-                      Pricing
+                        Pricing
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
                       <Link href="/settings" className="w-full">
-                      Settings
+                        Settings
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
-                      <LogoutLink className="w-full text-red-500">Log out</LogoutLink>
+                      <LogoutLink className="w-full text-red-500">
+                        Log out
+                      </LogoutLink>
                     </DropdownMenuItem>
-                    </DropdownMenuContent>
+                  </DropdownMenuContent>
                 </DropdownMenu>
               ) : (
                 <>
@@ -88,10 +90,14 @@ export default function Header() {
             ) : (
               <>
                 <span className="hover:text-primary text-sm font-medium">
-                  <Link href="/login" className="text-sm font-medium">Login</Link>
+                  <Link href="/login" className="text-sm font-medium">
+                    Login
+                  </Link>
                 </span>
                 <span className="hover:text-primary text-sm font-medium">
-                  <Link href="/signup" className="text-sm font-medium">Sign Up</Link>
+                  <Link href="/signup" className="text-sm font-medium">
+                    Sign Up
+                  </Link>
                 </span>
               </>
             )}
