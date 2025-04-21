@@ -6,13 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+// import {
+//   Select,
+//   SelectContent,
+//   SelectItem,
+//   SelectTrigger,
+//   SelectValue,
+// } from "@/components/ui/select";
 import {
   Dialog,
   DialogContent,
@@ -39,7 +39,7 @@ export default function SignUpModal({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [practice, setPractice] = useState("");
-  const [specialty, setSpecialty] = useState("");
+  const [specialty, ] = useState("");
   const [agreedToTerms, setAgreedToTerms] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -169,7 +169,7 @@ export default function SignUpModal({
             />
           </div>
 
-          <div className="grid gap-2">
+          {/* <div className="grid gap-2">
             <Label htmlFor="specialty">Medical Specialty</Label>
             <Select value={specialty} onValueChange={setSpecialty}>
               <SelectTrigger className="w-full">
@@ -188,7 +188,7 @@ export default function SignUpModal({
                 <SelectItem value="other">Other</SelectItem>
               </SelectContent>
             </Select>
-          </div>
+          </div> */}
 
           <div className="flex items-center space-x-2">
             <Checkbox
@@ -212,23 +212,6 @@ export default function SignUpModal({
           <Button type="submit" className="w-full">
             Create Account
           </Button>
-
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background text-muted-foreground px-2">
-                Or continue with
-              </span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4">
-            <Button type="button" variant="outline">
-              Google
-            </Button>
-          </div>
 
           <div className="text-muted-foreground text-center text-sm">
             Already have an account?{" "}

@@ -45,12 +45,12 @@ GUIDELINES:
 9. Format consistently for readability
 10. Do not add fictional information
 11. Parse numerical values like vital signs accurately
-12. Return the corrected and restructured text as a string value for the "restructuredText" field
+12. Return the corrected and restructured text
 
-Your response should be formatted as valid JSON:
-{
-  "restructuredText": "Your corrected and restructured text here..."
-}
+Your response should be formatted as text:
+
+Your corrected and restructured text here
+
 `;
 
     console.log("Sending request to Gemini API");

@@ -5,11 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Menu, X, Stethoscope, User } from "lucide-react";
 import { useAuth } from "@/hooks/use-Auth";
-import {
-  // LoginLink,
-  // RegisterLink,
-  LogoutLink,
-} from "@kinde-oss/kinde-auth-nextjs/components";
+import { LogoutLink } from "@kinde-oss/kinde-auth-nextjs/components";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,10 +13,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { usePathname } from "next/navigation";
+import LoginModal from "@/components/auth/login";
+import SignUpModal from "@/components/auth/signup";
 
 export default function Header() {
   const { isAuthenticated, formattedName } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
   const pathname = usePathname();
   const isOnDashboard = pathname === "/dashboard";
 
@@ -89,16 +89,20 @@ export default function Header() {
               )
             ) : (
               <>
-                <span className="hover:text-primary text-sm font-medium">
-                  <Link href="/login" className="text-sm font-medium">
-                    Login
-                  </Link>
-                </span>
-                <span className="hover:text-primary text-sm font-medium">
-                  <Link href="/signup" className="text-sm font-medium">
-                    Sign Up
-                  </Link>
-                </span>
+                <Button
+                  variant="ghost"
+                  className="hover:text-primary text-sm font-medium"
+                  onClick={() => setIsLoginModalOpen(true)}
+                >
+                  Login
+                </Button>
+                <Button
+                  variant="secondary"
+                  className="hover:text-primary text-sm font-medium"
+                  onClick={() => setIsSignUpModalOpen(true)}
+                >
+                  Sign Up
+                </Button>
               </>
             )}
           </nav>
@@ -163,12 +167,26 @@ export default function Header() {
                     </>
                   ) : (
                     <>
-                      <span className="hover:text-primary text-sm font-medium">
-                        <Link href="/login">Login</Link>
-                      </span>
-                      <span className="hover:text-primary text-sm font-medium">
-                        <Link href="/signup">Sign Up</Link>
-                      </span>
+                      <Button
+                        variant="ghost"
+                        className="hover:bg-muted block w-full px-4 py-3 text-left text-sm transition-colors"
+                        onClick={() => {
+                          setIsMenuOpen(false);
+                          setIsLoginModalOpen(true);
+                        }}
+                      >
+                        Login
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        className="hover:bg-muted block w-full px-4 py-3 text-left text-sm transition-colors"
+                        onClick={() => {
+                          setIsMenuOpen(false);
+                          setIsSignUpModalOpen(true);
+                        }}
+                      >
+                        Sign Up
+                      </Button>
                     </>
                   )}
                 </div>
@@ -177,6 +195,26 @@ export default function Header() {
           </div>
         </div>
       </header>
+
+      {/* Login Modal */}
+      <LoginModal
+        isOpen={isLoginModalOpen}
+        onClose={() => setIsLoginModalOpen(false)}
+        onSwitchToSignUp={() => {
+          setIsLoginModalOpen(false);
+          setIsSignUpModalOpen(true);
+        }}
+      />
+
+      {/* Sign Up Modal */}
+      <SignUpModal
+        isOpen={isSignUpModalOpen}
+        onClose={() => setIsSignUpModalOpen(false)}
+        onSwitchToLogin={() => {
+          setIsSignUpModalOpen(false);
+          setIsLoginModalOpen(true);
+        }}
+      />
     </>
   );
 }

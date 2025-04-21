@@ -141,7 +141,7 @@ export default function SoapNoteGenerator() {
           "entries",
         );
 
-        const response = await axios.post("/api/notes", {
+        const response = await axios.post("/api/soap", {
           dialogHistory,
           noteFormat: "soap",
           currentStructure: {
