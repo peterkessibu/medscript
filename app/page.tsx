@@ -4,7 +4,7 @@ import Header from "@/components/header";
 import Footer from "@/components/footer";
 import Hero from "@/components/Landing/hero";
 import CTASection from "@/components/Landing/cta-section";
-import PricingPage from "@/components/Landing/pricing";
+// import PricingPage from "@/components/Landing/pricing";
 import Features from "@/components/Landing/features";
 import Social from "@/components/Landing/socials";
 import Tags from "@/components/Landing/tags";
@@ -29,7 +29,7 @@ export default function LandingPage() {
         {/* Key Features Section */}
         <Features />
         {/* Pricing Section */}
-        <PricingPage />
+        {/* <PricingPage /> */}
         {/* Social Proof Section */}
         <Social />
         {/* Partners */}

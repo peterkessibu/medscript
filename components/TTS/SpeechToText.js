@@ -100,15 +100,17 @@ export default function SpeechToTextPage() {
   }, [sourceLanguage]);
 
   const exportToNotes = async () => {
-    console.log("notes");
-    if (!transcription.trim()) return;
+    if (!transcription.trim()) {
+      toast.error("No transcription available to export.");
+      return;
+    }
 
     try {
       setIsExporting(true);
       toast.info("Processing transcription...");
 
-      // Send transcription to the summary API for processing
-      const response = await fetch("/api/summary", {
+      // Send transcription to the notes API for processing
+      const response = await fetch("/api/notes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: transcription }),
@@ -118,10 +120,14 @@ export default function SpeechToTextPage() {
         throw new Error(`Server responded with status: ${response.status}`);
       }
 
-      const { processedText } = await response.json();
+      const data = await response.json();
 
-      // Store the cleaned and processed transcription
-      localStorage.setItem("soapNoteText", processedText);
+      if (!data.restructuredText) {
+        throw new Error("Invalid response from server");
+      }
+
+      // Store the restructured text in localStorage
+      localStorage.setItem("soapNoteText", data.restructuredText);
 
       // Navigate to notes tab
       if (window.parent && typeof window.parent.setActiveTab === "function") {
@@ -131,7 +137,7 @@ export default function SpeechToTextPage() {
       }
 
       toast.success("Transcription processed and exported", {
-        description: "Your cleaned transcription is ready for SOAP formatting.",
+        description: "Your restructured text is ready.",
       });
     } catch (error) {
       console.error("Error processing transcription:", error);
@@ -154,6 +160,7 @@ export default function SpeechToTextPage() {
       setIsExporting(false);
     }
   };
+
   // Combined function to handle both recording and recognition
   const toggleRecordingAndRecognition = async () => {
     if (isRecording) {
