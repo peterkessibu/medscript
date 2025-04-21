@@ -83,7 +83,7 @@ Your response should be formatted as valid JSON:
             restructuredText: parsedResponse.restructuredText,
           });
         }
-      } catch (directParseError) {
+      } catch {
         // If direct parsing fails, try to extract JSON object from text
         const jsonMatch = responseText.match(/\{[\s\S]*\}/);
         if (!jsonMatch) {
