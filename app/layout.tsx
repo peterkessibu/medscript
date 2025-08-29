@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/react";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { Toaster } from "@/components/ui/sonner";
 
 // Initialize Poppins font
 const poppins = Poppins({
@@ -25,7 +26,10 @@ export default function RootLayout({
     <html lang="en" data-theme="dark">
       <Analytics />
       <body className={poppins.className}>
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          {children}
+          <Toaster />
+        </AuthProvider>
       </body>
     </html>
   );

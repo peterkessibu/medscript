@@ -61,7 +61,7 @@ const Hero = () => {
               <p className="flex items-center text-gray-600 dark:text-gray-300">
                 <CheckCheck className="mr-2 size-5 text-green-500" />
                 <span className="text-lg">
-                  10,000+ Healthcare professionals using MediScript
+                  Advanced ML models trained on medical terminology and context
                 </span>
               </p>
               <p className="flex items-center text-gray-600 dark:text-gray-300">
@@ -81,7 +81,7 @@ const Hero = () => {
                   size="lg"
                   className="group cursor-pointer bg-blue-600 text-white transition-transform hover:scale-105 hover:bg-blue-700 active:scale-95"
                 >
-                  <Link href="dashboard">Start Free Trial</Link>
+                  <Link href="/signup">Get Started</Link>
                   <ChevronRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Button>
               </div>

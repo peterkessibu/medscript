@@ -1,16 +1,6 @@
-"use client";
-
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/hooks/use-Auth";
-import LoginModal from "@/components/auth/login";
-import SignUpModal from "@/components/auth/signup";
 
 export default function CTASection() {
-  const { isAuthenticated } = useAuth();
-  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
-  const [isSignUpModalOpen, setIsSignUpModalOpen] = useState(false);
-
   return (
     <>
       <section className="bg-white px-4 py-16 lg:py-24">
@@ -23,55 +13,15 @@ export default function CTASection() {
             on documentation with MediScript.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center space-y-4 sm:flex-row sm:space-y-0 sm:space-x-4">
-            {isAuthenticated ? (
-              <Button
-                size="lg"
-                className="bg-white px-8 py-3 text-blue-600 hover:bg-gray-100"
-              >
-                Go to Dashboard
-              </Button>
-            ) : (
-              <>
-                <Button
-                  size="lg"
-                  className="bg-white px-8 py-3 text-blue-600 hover:bg-gray-100"
-                  onClick={() => setIsSignUpModalOpen(true)}
-                >
-                  Start Free Trial
-                </Button>
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="border-white px-8 py-3 text-white hover:bg-blue-700"
-                  onClick={() => setIsLoginModalOpen(true)}
-                >
-                  Log In
-                </Button>
-              </>
-            )}
+            <Button
+              size="lg"
+              className="bg-white px-8 py-3 text-blue-600 hover:bg-gray-100 pointer-cursor"
+            >
+              Get Started
+            </Button>
           </div>
         </div>
       </section>
-
-      {/* Login Modal */}
-      <LoginModal
-        isOpen={isLoginModalOpen}
-        onClose={() => setIsLoginModalOpen(false)}
-        onSwitchToSignUp={() => {
-          setIsLoginModalOpen(false);
-          setIsSignUpModalOpen(true);
-        }}
-      />
-
-      {/* Sign Up Modal */}
-      <SignUpModal
-        isOpen={isSignUpModalOpen}
-        onClose={() => setIsSignUpModalOpen(false)}
-        onSwitchToLogin={() => {
-          setIsSignUpModalOpen(false);
-          setIsLoginModalOpen(true);
-        }}
-      />
     </>
   );
 }

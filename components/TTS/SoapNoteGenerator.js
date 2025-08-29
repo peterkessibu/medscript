@@ -247,10 +247,10 @@ export default function SoapNoteGenerator() {
       setIsSoapTranslating(true);
       try {
         const [subj, obj, assess, plan] = await Promise.all([
-          translateText(processedNote.subjective, soapTargetLanguage, () => {}), // Pass dummy setLoading
-          translateText(processedNote.objective, soapTargetLanguage, () => {}),
-          translateText(processedNote.assessment, soapTargetLanguage, () => {}),
-          translateText(processedNote.plan, soapTargetLanguage, () => {}),
+          translateText(processedNote.subjective, soapTargetLanguage, () => { }), // Pass dummy setLoading
+          translateText(processedNote.objective, soapTargetLanguage, () => { }),
+          translateText(processedNote.assessment, soapTargetLanguage, () => { }),
+          translateText(processedNote.plan, soapTargetLanguage, () => { }),
         ]);
         setTranslatedSoap({
           subjective: subj || "", // Ensure empty string if translation failed
