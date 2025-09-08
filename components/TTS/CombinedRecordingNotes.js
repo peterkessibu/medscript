@@ -345,13 +345,6 @@ export default function CombinedRecordingNotes() {
     };
   }, [isRecording, isPaused]);
 
-  // Auto-process notes when recording completes
-  useEffect(() => {
-    if (currentState === STATES.PROCESSING && fullTranscript.trim()) {
-      processTranscriptionToNotes();
-    }
-  }, [currentState, fullTranscript, processTranscriptionToNotes]);
-
   // Enhanced dialog generation with improved speaker identification
   const generateDialogFromText = (text) => {
     const sentences = text
@@ -459,6 +452,13 @@ export default function CombinedRecordingNotes() {
       // Processing complete
     }
   }, [fullTranscript]);
+
+  // Auto-process notes when recording completes
+  useEffect(() => {
+    if (currentState === STATES.PROCESSING && fullTranscript.trim()) {
+      processTranscriptionToNotes();
+    }
+  }, [currentState, fullTranscript, processTranscriptionToNotes]);
 
   // Recording functions
   const startRecording = async () => {

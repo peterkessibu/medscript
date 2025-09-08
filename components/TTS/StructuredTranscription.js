@@ -13,7 +13,6 @@ import {
   VolumeX,
   User,
   Stethoscope,
-  Clock,
   Loader2,
   Eye,
   EyeOff,
